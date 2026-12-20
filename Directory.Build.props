@@ -1,0 +1,15 @@
+<Project>
+  <PropertyGroup>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Authors>Dinesh Dhotrad (WinPlay); qSbinA</Authors>
+    <Company>qSbinA</Company>
+    <Product>AirPlay for Windows</Product>
+    <Copyright>Copyright © 2026 Dinesh Dhotrad (WinPlay); Copyright © 2026 qSbinA (AirPlay for Windows changes)</Copyright>
+    <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/qSbinA/airplay-for-windows</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <NeutralLanguage>en</NeutralLanguage>
+  </PropertyGroup>
+</Project>

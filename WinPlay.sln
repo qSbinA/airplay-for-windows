@@ -1,0 +1,69 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{E6B159C4-9B3C-48CA-BA75-B8BBA3333D57}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{AA5F3A6C-3486-4FE7-A103-DFF15115A874}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tools", "tools", "{F688F2E2-7D1F-4201-9FDD-2A34BF2B296B}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "WinPlay.App", "src\WinPlay.App\WinPlay.App.csproj", "{550D68FB-6051-46E0-843F-0D9E00EDD816}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "WinPlay.Core", "src\WinPlay.Core\WinPlay.Core.csproj", "{D3A4C974-7164-4548-9C91-E67FF49152B8}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "WinPlay.Capture", "src\WinPlay.Capture\WinPlay.Capture.csproj", "{CEBD30A6-88EB-4E35-82B1-FE60C823F6EA}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "WinPlay.Core.Tests", "tests\WinPlay.Core.Tests\WinPlay.Core.Tests.csproj", "{890F69BA-0E78-4251-A2A3-E4FF54B5DDE6}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "WinPlay.DiscoveryCli", "tools\WinPlay.DiscoveryCli\WinPlay.DiscoveryCli.csproj", "{A6016AF2-3587-4090-B1E6-F1AF0B8FFBB6}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "WinPlay.FreezeTest", "tools\FreezeTest\WinPlay.FreezeTest.csproj", "{D284F304-5656-4B4E-878A-25D108F3FCDC}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{550D68FB-6051-46E0-843F-0D9E00EDD816}.Debug|x64.ActiveCfg = Debug|x64
+		{550D68FB-6051-46E0-843F-0D9E00EDD816}.Debug|x64.Build.0 = Debug|x64
+		{550D68FB-6051-46E0-843F-0D9E00EDD816}.Release|x64.ActiveCfg = Release|x64
+		{550D68FB-6051-46E0-843F-0D9E00EDD816}.Release|x64.Build.0 = Release|x64
+		{D3A4C974-7164-4548-9C91-E67FF49152B8}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{D3A4C974-7164-4548-9C91-E67FF49152B8}.Debug|x64.Build.0 = Debug|Any CPU
+		{D3A4C974-7164-4548-9C91-E67FF49152B8}.Release|x64.ActiveCfg = Release|Any CPU
+		{D3A4C974-7164-4548-9C91-E67FF49152B8}.Release|x64.Build.0 = Release|Any CPU
+		{CEBD30A6-88EB-4E35-82B1-FE60C823F6EA}.Debug|x64.ActiveCfg = Debug|x64
+		{CEBD30A6-88EB-4E35-82B1-FE60C823F6EA}.Debug|x64.Build.0 = Debug|x64
+		{CEBD30A6-88EB-4E35-82B1-FE60C823F6EA}.Release|x64.ActiveCfg = Release|x64
+		{CEBD30A6-88EB-4E35-82B1-FE60C823F6EA}.Release|x64.Build.0 = Release|x64
+		{890F69BA-0E78-4251-A2A3-E4FF54B5DDE6}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{890F69BA-0E78-4251-A2A3-E4FF54B5DDE6}.Debug|x64.Build.0 = Debug|Any CPU
+		{890F69BA-0E78-4251-A2A3-E4FF54B5DDE6}.Release|x64.ActiveCfg = Release|Any CPU
+		{890F69BA-0E78-4251-A2A3-E4FF54B5DDE6}.Release|x64.Build.0 = Release|Any CPU
+		{A6016AF2-3587-4090-B1E6-F1AF0B8FFBB6}.Debug|x64.ActiveCfg = Debug|x64
+		{A6016AF2-3587-4090-B1E6-F1AF0B8FFBB6}.Debug|x64.Build.0 = Debug|x64
+		{A6016AF2-3587-4090-B1E6-F1AF0B8FFBB6}.Release|x64.ActiveCfg = Release|x64
+		{A6016AF2-3587-4090-B1E6-F1AF0B8FFBB6}.Release|x64.Build.0 = Release|x64
+		{D284F304-5656-4B4E-878A-25D108F3FCDC}.Debug|x64.ActiveCfg = Debug|x64
+		{D284F304-5656-4B4E-878A-25D108F3FCDC}.Debug|x64.Build.0 = Debug|x64
+		{D284F304-5656-4B4E-878A-25D108F3FCDC}.Release|x64.ActiveCfg = Release|x64
+		{D284F304-5656-4B4E-878A-25D108F3FCDC}.Release|x64.Build.0 = Release|x64
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{550D68FB-6051-46E0-843F-0D9E00EDD816} = {E6B159C4-9B3C-48CA-BA75-B8BBA3333D57}
+		{D3A4C974-7164-4548-9C91-E67FF49152B8} = {E6B159C4-9B3C-48CA-BA75-B8BBA3333D57}
+		{CEBD30A6-88EB-4E35-82B1-FE60C823F6EA} = {E6B159C4-9B3C-48CA-BA75-B8BBA3333D57}
+		{890F69BA-0E78-4251-A2A3-E4FF54B5DDE6} = {AA5F3A6C-3486-4FE7-A103-DFF15115A874}
+		{A6016AF2-3587-4090-B1E6-F1AF0B8FFBB6} = {F688F2E2-7D1F-4201-9FDD-2A34BF2B296B}
+		{D284F304-5656-4B4E-878A-25D108F3FCDC} = {F688F2E2-7D1F-4201-9FDD-2A34BF2B296B}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {0B7C6E2A-5D41-4C1F-9E8A-3F2D7B6C1A90}
+	EndGlobalSection
+EndGlobal

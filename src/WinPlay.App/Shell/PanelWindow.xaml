@@ -1,0 +1,47 @@
+<Window
+    x:Class="WinPlay.App.Shell.PanelWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shell="clr-namespace:WinPlay.App.Shell"
+    Title="AirPlay"
+    WindowStyle="None"
+    ResizeMode="CanResize"
+    ShowInTaskbar="False"
+    ShowActivated="True"
+    Topmost="True"
+    AllowsTransparency="False"
+    Background="Transparent"
+    FontFamily="{StaticResource TextFont}"
+    FontSize="13"
+    Foreground="{DynamicResource TextPrimaryBrush}"
+    UseLayoutRounding="True"
+    SnapsToDevicePixels="True"
+    TextOptions.TextFormattingMode="Ideal">
+
+    <!--
+        The AirPlay panel: borderless, rounded by DWM, acrylic backdrop, anchored above the
+        tray. WindowChrome keeps a real frame (shadow, corners, backdrop) with no caption
+        and no resize borders.
+    -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome
+            CaptionHeight="0"
+            GlassFrameThickness="-1"
+            ResizeBorderThickness="0"
+            CornerRadius="0"
+            UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Border
+        x:Name="Surface"
+        Background="{DynamicResource PanelTintBrush}"
+        BorderBrush="{DynamicResource PanelStrokeBrush}"
+        BorderThickness="1"
+        CornerRadius="8">
+        <shell:ContentSizeReporter x:Name="Reporter">
+            <Grid x:Name="Root" ClipToBounds="True">
+                <ContentControl x:Name="PageHost" Focusable="False" IsTabStop="False" />
+            </Grid>
+        </shell:ContentSizeReporter>
+    </Border>
+</Window>

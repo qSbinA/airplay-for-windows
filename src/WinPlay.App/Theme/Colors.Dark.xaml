@@ -1,0 +1,76 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Dark palette. Every key here also exists in Colors.Light.xaml; use them via DynamicResource. -->
+
+    <!-- Text -->
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#98989D" />
+    <SolidColorBrush x:Key="TextTertiaryBrush" Color="#6C6C70" />
+    <SolidColorBrush x:Key="TextDisabledBrush" Color="#5CFFFFFF" />
+
+    <!-- Panel surface -->
+    <SolidColorBrush x:Key="PanelTintBrush" Color="#26000000" />
+    <SolidColorBrush x:Key="PanelSolidBrush" Color="#F2202020" />
+    <SolidColorBrush x:Key="PanelStrokeBrush" Color="#22FFFFFF" />
+
+    <!-- Cards -->
+    <SolidColorBrush x:Key="CardBrush" Color="#B32C2C2E" />
+    <SolidColorBrush x:Key="CardSolidBrush" Color="#FF2C2C2E" />
+    <SolidColorBrush x:Key="CardStrokeBrush" Color="#22FFFFFF" />
+    <SolidColorBrush x:Key="DividerBrush" Color="#1FFFFFFF" />
+    <SolidColorBrush x:Key="OverlayScrimBrush" Color="#66000000" />
+
+    <!-- Neutral control fills -->
+    <SolidColorBrush x:Key="ControlFillBrush" Color="#26FFFFFF" />
+    <SolidColorBrush x:Key="ControlFillHoverBrush" Color="#33FFFFFF" />
+    <SolidColorBrush x:Key="ControlFillPressedBrush" Color="#40FFFFFF" />
+    <SolidColorBrush x:Key="RowHoverBrush" Color="#0FFFFFFF" />
+    <SolidColorBrush x:Key="RowPressedBrush" Color="#1AFFFFFF" />
+    <SolidColorBrush x:Key="BadgeIdleBrush" Color="#33808080" />
+    <SolidColorBrush x:Key="InputFillBrush" Color="#1AFFFFFF" />
+    <SolidColorBrush x:Key="InputFocusFillBrush" Color="#FF1C1C1E" />
+
+    <!-- Apple system colours (dark variants) -->
+    <SolidColorBrush x:Key="AccentBrush" Color="#0A84FF" />
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#2A95FF" />
+    <SolidColorBrush x:Key="AccentPressedBrush" Color="#0071E3" />
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#260A84FF" />
+    <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="DangerBrush" Color="#FF453A" />
+    <SolidColorBrush x:Key="DangerHoverBrush" Color="#FF5D53" />
+    <SolidColorBrush x:Key="SuccessBrush" Color="#30D158" />
+    <SolidColorBrush x:Key="WarningBrush" Color="#FF9F0A" />
+
+    <!-- iOS switch -->
+    <SolidColorBrush x:Key="SwitchOnBrush" Color="#34C759" />
+    <SolidColorBrush x:Key="SwitchOffBrush" Color="#52787880" />
+    <SolidColorBrush x:Key="SwitchKnobBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="SwitchKnobStrokeBrush" Color="#00000000" />
+
+    <!-- Slider -->
+    <SolidColorBrush x:Key="SliderTrackBrush" Color="#33FFFFFF" />
+    <SolidColorBrush x:Key="SliderThumbBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="SliderThumbStrokeBrush" Color="#00000000" />
+
+    <!-- Segmented control -->
+    <SolidColorBrush x:Key="SegmentedBackgroundBrush" Color="#3D767680" />
+    <SolidColorBrush x:Key="SegmentedSelectedBrush" Color="#636366" />
+    <SolidColorBrush x:Key="SegmentedSelectedStrokeBrush" Color="#00000000" />
+
+    <!-- Scroll bar -->
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="#59FFFFFF" />
+
+    <!-- Focus -->
+    <SolidColorBrush x:Key="FocusBrush" Color="#CC409CFF" />
+
+    <!-- Log levels -->
+    <SolidColorBrush x:Key="LogTraceBrush" Color="#636366" />
+    <SolidColorBrush x:Key="LogDebugBrush" Color="#8E8E93" />
+    <SolidColorBrush x:Key="LogInfoBrush" Color="#409CFF" />
+    <SolidColorBrush x:Key="LogWarnBrush" Color="#FF9F0A" />
+    <SolidColorBrush x:Key="LogErrorBrush" Color="#FF453A" />
+
+    <!-- Tooltip -->
+    <SolidColorBrush x:Key="ToolTipBrush" Color="#2C2C2E" />
+</ResourceDictionary>

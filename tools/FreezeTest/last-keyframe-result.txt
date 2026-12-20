@@ -1,0 +1,17 @@
+01:42:11.705 diag: display HDR on (RgbFullG2084NoneP2020), SDR white 260 nits, capture R16G16B16A16_Float → tone-mapped to SDR BT.709
+01:42:11.706 diag: capture 2880x1800 → encode 1728x1080 @ 60fps, 11 Mbps (auto) (Hardware H.264 (AMD))
+01:42:11.741 keyframe at frame 1
+01:42:12.325 t=1s frames/s=37
+01:42:13.326 t=2s frames/s=60
+01:42:13.725 keyframe at frame 121
+01:42:14.328 t=3s frames/s=60
+01:42:14.627 --- RequestKeyframe at frame 175 ---
+01:42:14.643 keyframe at frame 176
+01:42:15.329 t=4s frames/s=60
+01:42:16.331 t=5s frames/s=60
+01:42:16.632 keyframe at frame 296
+01:42:17.331 t=6s frames/s=60
+01:42:18.333 t=7s frames/s=60
+01:42:18.644 keyframe at frame 416
+01:42:19.334 t=8s frames/s=60
+01:42:19.678 done

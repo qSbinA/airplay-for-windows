@@ -1,0 +1,77 @@
+name: Bug report
+description: Something does not work as expected (finding devices, pairing, mirroring, audio, the panel).
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Please check [Troubleshooting](https://github.com/qSbinA/airplay-for-windows/blob/main/docs/TROUBLESHOOTING.md) first.
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      description: Settings > System > About (for example "Windows 11 Home 24H2, build 26100").
+    validations:
+      required: true
+  - type: input
+    id: app-version
+    attributes:
+      label: AirPlay for Windows version
+      description: Settings > About in the panel, or the Setup file name (for example 1.0.0).
+    validations:
+      required: true
+  - type: input
+    id: receiver
+    attributes:
+      label: AirPlay device
+      description: What you cast to (for example "Apple TV 4K", "HomePod mini stereo pair", or the TV brand and model).
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What were you doing?
+      options:
+        - Screen mirroring
+        - Audio only
+        - Finding devices
+        - Pairing (PIN)
+        - Settings or the panel
+        - Installing or starting the app
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Graphics card and HDR
+      description: For mirroring problems, the graphics card (for example "NVIDIA GeForce RTX 4060") and whether Windows HDR is on.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead
+      description: Add a screenshot if it helps.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: |
+        If you can, attach a diagnostics zip (Logs page > Export diagnostics...). It never contains your pairing keys.
+        For hard problems, set Settings > Advanced > Log level to Debug, try again, then export.

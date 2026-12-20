@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- Windows SDK TFM: keeps the WinRT projection for Windows.Media.Control (now playing). -->
+    <TargetFramework>net8.0-windows10.0.22621.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>WinPlay.App</RootNamespace>
+    <!-- The exe name is load-bearing: the Run key, the Start shortcut and the tray pin point at it. -->
+    <AssemblyName>WinPlay.App</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+
+    <!-- Version and product details shown in About, Explorer's file properties and Setup
+         (installer\AirPlayForWindows.iss reads the file version). Bump Version, AssemblyVersion
+         and FileVersion together for a release. -->
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Product>AirPlay for Windows</Product>
+    <AssemblyTitle>AirPlay for Windows</AssemblyTitle>
+    <Description>AirPlay for Windows: mirror your screen and play PC audio on AirPlay TVs and speakers</Description>
+    <Company>qSbinA</Company>
+    <Copyright>Copyright (c) 2026 qSbinA; based on WinPlay by Dinesh Dhotrad</Copyright>
+    <ApplicationIcon>Assets\winplay.ico</ApplicationIcon>
+    <Platforms>x64</Platforms>
+    <Platform Condition="'$(Platform)' == '' or '$(Platform)' == 'AnyCPU'">x64</Platform>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+
+    <!-- Lightness: no satellite resource folders, workstation non-concurrent GC (no background GC thread). -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <TieredPGO>true</TieredPGO>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WPF's implicit usings leave System.IO out (Path clashes with Shapes.Path); the app uses no Shapes. -->
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Assets\winplay.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\tray-*.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\airplay-badge-*.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WinPlay.Core\WinPlay.Core.csproj" />
+    <ProjectReference Include="..\WinPlay.Capture\WinPlay.Capture.csproj" />
+  </ItemGroup>
+
+</Project>

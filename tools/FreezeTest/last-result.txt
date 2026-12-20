@@ -1,0 +1,29 @@
+21:53:41.418 diag: display HDR on (RgbFullG2084NoneP2020), SDR white 260 nits, capture R16G16B16A16_Float → tone-mapped to SDR BT.709
+21:53:41.420 diag: capture 2880x1800 → encode 1728x1080 @ 60fps, 11 Mbps (H.264 hardware (AMDh264Encoder))
+21:53:41.436 diag: luma Y min=36 max=235 mean=45.4 (studio range 16-235)
+21:53:42.009 t=1s frames/s=35
+21:53:43.011 t=2s frames/s=60
+21:53:44.012 t=3s frames/s=60
+21:53:44.998 --- temporary refresh-rate switch (forces DXGI ACCESS_LOST) ---
+21:53:45.013 t=4s frames/s=60
+21:53:46.014 t=5s frames/s=0
+21:53:46.276 diag: capture lost (DXGI_ERROR_ACCESS_LOST/AccessLost 0x887A0026) - re-acquiring the desktop
+21:53:46.362 switch to @120Hz (temporary) result=0
+21:53:46.560 diag: capture recovered after 0 attempt(s): display HDR on (RgbFullG2084NoneP2020), SDR white 260 nits, capture R16G16B16A16_Float → tone-mapped to SDR BT.709, capture 2880x1800 → encode 1728x1080
+21:53:47.014 t=6s frames/s=29
+21:53:48.015 t=7s frames/s=59
+21:53:49.003 diag: capture lost (DXGI_ERROR_DEVICE_REMOVED/DeviceRemoved 0x887A0005) - re-acquiring the desktop
+21:53:49.016 t=8s frames/s=35
+21:53:50.017 t=9s frames/s=0
+21:53:51.018 t=10s frames/s=0
+21:53:51.388 diag: capture unavailable (E_ACCESSDENIED/General access denied error 0x80070005) - retrying
+21:53:51.389 diag: encoder stopped producing frames - restarting encoder
+21:53:51.454 restored original mode result=0
+21:53:51.454 --- back to desktop ---
+21:53:51.863 diag: encoder restarted
+21:53:52.019 t=11s frames/s=10
+21:53:52.944 diag: capture recovered after 5 attempt(s): display HDR on (RgbFullG2084NoneP2020), SDR white 260 nits, capture R16G16B16A16_Float → tone-mapped to SDR BT.709, capture 2880x1800 → encode 1728x1080
+21:53:53.020 t=12s frames/s=55
+21:53:54.021 t=13s frames/s=64
+21:53:55.022 t=14s frames/s=61
+21:53:55.054 done

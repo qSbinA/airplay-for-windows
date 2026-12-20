@@ -1,0 +1,236 @@
+<UserControl
+    x:Class="WinPlay.App.Pages.HomePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:theme="clr-namespace:WinPlay.App.Theme"
+    xmlns:pages="clr-namespace:WinPlay.App.Pages"
+    xmlns:vm="clr-namespace:WinPlay.App.ViewModels">
+
+    <!--
+        Home: AirPlay header, device cards (Control Center look: round badges, Apple-blue
+        selection, pill toggles), Stop AirPlay, Start with Windows, Settings.
+    -->
+    <UserControl.Resources>
+        <!-- Round device badge: Apple blue while streaming to it, soft grey otherwise. -->
+        <Style x:Key="DeviceBadge" TargetType="Border">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Background" Value="{DynamicResource BadgeIdleBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsActive}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="DeviceBadgeGlyph" TargetType="TextBlock" BasedOn="{StaticResource IconText}">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsActive}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <DataTemplate x:Key="DeviceTemplate" DataType="{x:Type vm:PickerRowViewModel}">
+            <StackPanel Margin="0,1">
+
+                <!-- Speaker / HomePod: the whole row toggles audio (Apple menu row). -->
+                <ToggleButton
+                    Style="{StaticResource DeviceRowToggle}"
+                    Visibility="{Binding IsAudioOnly, Converter={StaticResource BoolToVis}}"
+                    IsChecked="{Binding IsAudioChecked, Mode=TwoWay}"
+                    IsEnabled="{Binding IsAudioCapable}"
+                    ToolTip="{Binding MembersTooltip}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource DeviceBadge}">
+                            <TextBlock Style="{StaticResource DeviceBadgeGlyph}" Text="{Binding Glyph}" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource BodyText}" Text="{Binding DisplayName}" />
+                            <TextBlock Style="{StaticResource CaptionText}" Text="{Binding Subtitle}" Margin="0,1,0,0" />
+                        </StackPanel>
+                        <Grid Grid.Column="2" VerticalAlignment="Center">
+                            <theme:Spinner Width="16" Height="16"
+                                           Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                            <TextBlock Style="{StaticResource IconText}" Text="&#xE73E;" FontSize="14"
+                                       Foreground="{DynamicResource AccentBrush}"
+                                       Visibility="{Binding ShowAudioCheck, Converter={StaticResource BoolToVis}}" />
+                        </Grid>
+                    </Grid>
+                </ToggleButton>
+
+                <!-- TV / Apple TV: badge row + Mirror Screen / Audio pills. -->
+                <StackPanel
+                    Margin="6,6,6,8"
+                    Background="Transparent"
+                    Visibility="{Binding CanMirror, Converter={StaticResource BoolToVis}}"
+                    ToolTip="{Binding MembersTooltip}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource DeviceBadge}">
+                            <TextBlock Style="{StaticResource DeviceBadgeGlyph}" Text="{Binding Glyph}" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource BodyText}" Text="{Binding DisplayName}" />
+                            <TextBlock Style="{StaticResource CaptionText}" Text="{Binding Subtitle}" Margin="0,1,0,0" />
+                        </StackPanel>
+                        <theme:Spinner Grid.Column="2" Width="16" Height="16" VerticalAlignment="Center"
+                                       Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                    </Grid>
+                    <Grid Margin="44,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <ToggleButton Style="{StaticResource PillToggle}" IsChecked="{Binding IsMirrorChecked, Mode=TwoWay}"
+                                      ToolTip="Show this PC's screen on the TV">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource IconText}" Text="{Binding MirrorGlyph}" FontSize="13" />
+                                <TextBlock Text="Mirror Screen" Margin="7,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ToggleButton>
+                        <ToggleButton Grid.Column="2" Style="{StaticResource PillToggle}"
+                                      IsChecked="{Binding IsAudioChecked, Mode=TwoWay}"
+                                      IsEnabled="{Binding IsAudioCapable}"
+                                      ToolTip="Play this PC's sound on the device">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource IconText}" Text="&#xE767;" FontSize="13" />
+                                <TextBlock Text="Audio" Margin="7,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ToggleButton>
+                    </Grid>
+                </StackPanel>
+
+                <!-- Live mirroring stats: "1920×1080 · 60 fps · 14 Mbps". -->
+                <TextBlock
+                    Margin="50,0,10,8"
+                    Style="{StaticResource CaptionText}"
+                    Text="{Binding MirrorStatsText}"
+                    Visibility="{Binding ShowMirrorStats, Converter={StaticResource BoolToVis}}" />
+
+                <!-- Volume while audio is streaming. -->
+                <Grid Margin="50,0,10,6" Visibility="{Binding ShowVolume, Converter={StaticResource BoolToVis}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Style="{StaticResource IconText}" Text="&#xE993;" FontSize="12"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <Slider Grid.Column="1" Margin="10,0" Style="{StaticResource BlueSlider}"
+                            Value="{Binding VolumePercent, Mode=TwoWay}" VerticalAlignment="Center"
+                            AutomationProperties.Name="Volume" />
+                    <TextBlock Grid.Column="2" Style="{StaticResource IconText}" Text="&#xE995;" FontSize="12"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                </Grid>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid x:Name="HomeContent" Margin="14,14,14,10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Header: badge, title + live status, refresh and settings on the right. -->
+            <Grid Margin="2,0,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Image x:Name="HeaderBadge" Width="24" Height="24" Margin="5,0" VerticalAlignment="Center"
+                       RenderOptions.BitmapScalingMode="HighQuality" />
+                <StackPanel Grid.Column="1" Margin="10,0,8,0" VerticalAlignment="Center">
+                    <TextBlock Style="{StaticResource TitleText}" Text="AirPlay" />
+                    <TextBlock Style="{StaticResource SecondaryText}" Text="{Binding Status}" Margin="0,1,0,0" />
+                </StackPanel>
+                <Button Grid.Column="2" Style="{StaticResource RoundIconButton}" Content="&#xE72C;"
+                        ToolTip="Search for devices again" AutomationProperties.Name="Refresh"
+                        Click="Refresh_Click" />
+                <Button Grid.Column="3" Margin="8,0,0,0" Style="{StaticResource RoundIconButton}" Content="&#xE711;"
+                        ToolTip="Close" AutomationProperties.Name="Close"
+                        Click="Close_Click" />
+            </Grid>
+
+            <!-- Devices card -->
+            <Border Grid.Row="1" Style="{StaticResource Card}" Padding="6" MinHeight="96">
+                <Grid>
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
+                                Visibility="{Binding HasNoDevices, Converter={StaticResource BoolToVis}}">
+                        <theme:Spinner Width="24" Height="24" HorizontalAlignment="Center" />
+                        <TextBlock Style="{StaticResource SecondaryText}" Margin="0,10,0,0"
+                                   Text="Looking for AirPlay devices…" HorizontalAlignment="Center" />
+                    </StackPanel>
+
+                    <ScrollViewer Style="{StaticResource ThinScrollViewer}"
+                                  Visibility="{Binding HasDevices, Converter={StaticResource BoolToVis}}">
+                        <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource DeviceTemplate}"
+                                      Focusable="False" />
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <!-- Footer -->
+            <StackPanel Grid.Row="2" Margin="0,12,0,0">
+                <Button Style="{StaticResource AccentPill}" HorizontalAlignment="Stretch" Margin="0,0,0,10"
+                        Visibility="{Binding IsStreaming, Converter={StaticResource BoolToVis}}"
+                        Click="StopAll_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource IconText}" Text="&#xE71A;" FontSize="12" />
+                        <TextBlock Text="Stop AirPlay" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <Border Style="{StaticResource Card}" Padding="12,6,8,6">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource BodyText}" Text="Start with Windows" VerticalAlignment="Center" />
+                        <CheckBox Grid.Column="1" Style="{StaticResource IosSwitch}"
+                                  IsChecked="{Binding StartWithWindows, Mode=TwoWay}"
+                                  AutomationProperties.Name="Start with Windows" />
+                    </Grid>
+                </Border>
+
+                <Border Height="1" Margin="4,10,4,4" Background="{DynamicResource DividerBrush}" />
+                <Button Style="{StaticResource RowButton}" Padding="6,7" Click="Settings_Click">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource BodyText}" Text="AirPlay Settings" />
+                        <TextBlock Grid.Column="1" Style="{StaticResource IconText}" Text="&#xE76C;" FontSize="11"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </Grid>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Inline PIN prompt over the whole page. -->
+        <pages:PinPromptView x:Name="PinPrompt"
+                             Visibility="{Binding IsPinPromptOpen, Converter={StaticResource BoolToVis}}" />
+    </Grid>
+</UserControl>

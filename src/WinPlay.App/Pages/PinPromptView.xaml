@@ -1,0 +1,42 @@
+<UserControl
+    x:Class="WinPlay.App.Pages.PinPromptView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Inline pairing card shown over the Home page while a receiver displays its PIN. -->
+    <!-- Cycle: Tab and arrows stay on the card; the page behind it is out of reach. -->
+    <Grid Background="{DynamicResource OverlayScrimBrush}"
+          KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.DirectionalNavigation="Cycle"
+          KeyboardNavigation.ControlTabNavigation="Cycle">
+        <Border Style="{StaticResource CardSolid}" Margin="18" Padding="18,16,18,16" VerticalAlignment="Center">
+            <StackPanel>
+                <Border Width="40" Height="40" CornerRadius="20" HorizontalAlignment="Center"
+                        Background="{DynamicResource AccentBrush}">
+                    <TextBlock Style="{StaticResource IconText}" Text="&#xE72E;" FontSize="17"
+                               HorizontalAlignment="Center" Foreground="{DynamicResource OnAccentBrush}" />
+                </Border>
+                <TextBlock x:Name="TitleText" Margin="0,12,0,0" Style="{StaticResource TitleText}"
+                           HorizontalAlignment="Center" TextAlignment="Center"
+                           TextTrimming="None" TextWrapping="Wrap" />
+                <TextBlock x:Name="BodyText" Margin="0,6,0,14" Style="{StaticResource SecondaryText}"
+                           HorizontalAlignment="Center" TextAlignment="Center"
+                           TextTrimming="None" TextWrapping="Wrap" />
+                <TextBox x:Name="PinInput" Style="{StaticResource PinBox}" Width="150" HorizontalAlignment="Center"
+                         AutomationProperties.Name="PIN"
+                         PreviewTextInput="PinInput_PreviewTextInput"
+                         TextChanged="PinInput_TextChanged"
+                         KeyDown="PinInput_KeyDown" />
+                <Grid Margin="0,16,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Button Style="{StaticResource SecondaryPill}" Content="Cancel" Click="Cancel_Click" />
+                    <Button x:Name="PairButton" Grid.Column="2" Style="{StaticResource AccentPill}" Content="Pair"
+                            IsEnabled="False" Click="Pair_Click" />
+                </Grid>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

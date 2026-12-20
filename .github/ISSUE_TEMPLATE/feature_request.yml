@@ -1,0 +1,36 @@
+name: Feature request
+description: Suggest a new feature or an improvement.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea. AirPlay for Windows aims to stay small and light when idle, so tell us what you want to do and why.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to do?
+      description: The task or problem, in your own words.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How you picture it working. Which part of the app would it change (mirroring, audio, settings, the panel)?
+    validations:
+      required: true
+  - type: input
+    id: receiver
+    attributes:
+      label: AirPlay device
+      description: The device you would use it with, if it matters.
+  - type: input
+    id: app-version
+    attributes:
+      label: AirPlay for Windows version
+      description: Settings > About in the panel, or the Setup file name.
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
