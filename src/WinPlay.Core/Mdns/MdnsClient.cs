@@ -25,10 +25,11 @@ public sealed class MdnsClient : IMdnsTransport
     private readonly List<int> _interfaceIndexes = [];
     private readonly CancellationTokenSource _cts = new();
     private Task? _receiveLoop;
-    private bool _disposed;
+    private volatile bool _disposed;
 
     public event Action<DnsMessage, IPEndPoint>? MessageReceived;
     public event Action<Exception>? ReceiveError;
+    public event Action? NetworkChanged;
 
     public MdnsClient()
     {
@@ -38,30 +39,77 @@ public sealed class MdnsClient : IMdnsTransport
         _socket.SetSocketOption(SocketOptionLevel.IP, SocketOptionName.MulticastTimeToLive, 255);
         _socket.Bind(new IPEndPoint(IPAddress.Any, MdnsPort));
 
-        foreach (var (_, index) in EnumerateEligibleInterfaces())
+        // No network yet (started with Windows, before the Wi-Fi) is fine: the change event joins later.
+        RejoinInterfaces();
+        _settle = new Timer(_ => { if (!_disposed) NetworkChanged?.Invoke(); });
+        NetworkChange.NetworkAddressChanged += OnAddressChanged;
+    }
+
+    // Windows raises several events while one network change settles (link, DHCP, IPv6): report the last one.
+    private void OnAddressChanged(object? sender, EventArgs e)
+    {
+        try { _settle.Change(TimeSpan.FromSeconds(1), Timeout.InfiniteTimeSpan); }
+        catch (ObjectDisposedException) { }
+    }
+
+    /// <summary>
+    /// Joins the group on every adapter that is up now. Adapters come, go and get new index
+    /// numbers while the app runs (a driver update, a new Wi-Fi), so this runs on every search.
+    /// Kept adapters leave and join again, which announces the membership to the new network.
+    /// </summary>
+    public void RejoinInterfaces()
+    {
+        lock (_sendLock)
         {
-            try
+            if (_disposed) return;
+            List<(IPAddress Address, int Index)> eligible;
+            try { eligible = EnumerateEligibleInterfaces().ToList(); }
+            catch (NetworkInformationException ex)
             {
-                _socket.SetSocketOption(SocketOptionLevel.IP, SocketOptionName.AddMembership,
-                    new MulticastOption(MdnsGroup, index));
-                _interfaceIndexes.Add(index);
+                // Windows can fail to list the adapters while one is changing: keep what we have.
+                Log.Warn(Cat, $"could not read the network adapters: {ex.Message}");
+                return;
             }
-            catch (SocketException ex)
+            string before = string.Join(", ", _interfaceIndexes);
+            foreach (int index in _interfaceIndexes)
             {
-                // Interface refused the join (e.g. transient/virtual adapter) — skip it.
-                Log.Debug(Cat, $"interface {index} refused the multicast join: {ex.SocketErrorCode}");
+                try
+                {
+                    _socket.SetSocketOption(SocketOptionLevel.IP, SocketOptionName.DropMembership,
+                        new MulticastOption(MdnsGroup, index));
+                }
+                catch (SocketException) { } // the adapter is gone, and the membership with it
             }
+            _interfaceIndexes.Clear();
+            foreach (var (_, index) in eligible)
+            {
+                try
+                {
+                    _socket.SetSocketOption(SocketOptionLevel.IP, SocketOptionName.AddMembership,
+                        new MulticastOption(MdnsGroup, index));
+                    _interfaceIndexes.Add(index);
+                }
+                catch (SocketException ex)
+                {
+                    // Interface refused the join (e.g. transient/virtual adapter) — skip it.
+                    Log.Debug(Cat, $"interface {index} refused the multicast join: {ex.SocketErrorCode}");
+                }
+            }
+            _failingInterfaces.RemoveWhere(i => !_interfaceIndexes.Contains(i));
+
+            string after = string.Join(", ", _interfaceIndexes);
+            if (_joinedOnce && before == after) return;
+            _joinedOnce = true;
+            if (after.Length == 0) Log.Info(Cat, "mDNS: no network right now, waiting for one");
+            else Log.Info(Cat, $"mDNS listening on {MdnsPort}, joined {MdnsGroup} on {_interfaceIndexes.Count} interface(s): {after}");
         }
-        if (_interfaceIndexes.Count == 0)
-        {
-            _socket.Dispose();
-            throw new InvalidOperationException("No network interface accepted the mDNS multicast join.");
-        }
-        Log.Info(Cat, $"mDNS listening on {MdnsPort}, joined {MdnsGroup} on {_interfaceIndexes.Count} interface(s): {string.Join(", ", _interfaceIndexes)}");
     }
 
     private const string Cat = "discovery";
     private readonly HashSet<int> _failingInterfaces = [];
+    private readonly object _sendLock = new(); // guards the interface lists and the socket's outgoing interface
+    private readonly Timer _settle;
+    private bool _joinedOnce;
 
     public void Start()
     {
@@ -74,6 +122,7 @@ public sealed class MdnsClient : IMdnsTransport
         ObjectDisposedException.ThrowIf(_disposed, this);
         byte[] packet = DnsQueryWriter.BuildQuery(questions);
         var dest = new IPEndPoint(MdnsGroup, MdnsPort);
+        lock (_sendLock)
         foreach (int index in _interfaceIndexes)
         {
             try
@@ -82,15 +131,12 @@ public sealed class MdnsClient : IMdnsTransport
                 _socket.SetSocketOption(SocketOptionLevel.IP, SocketOptionName.MulticastInterface,
                     IPAddress.HostToNetworkOrder(index));
                 _socket.SendTo(packet, dest);
-                lock (_failingInterfaces)
-                    if (_failingInterfaces.Remove(index)) Log.Info(Cat, $"mDNS send on interface {index} works again");
+                if (_failingInterfaces.Remove(index)) Log.Info(Cat, $"mDNS send on interface {index} works again");
             }
             catch (SocketException ex)
             {
                 // Interface went away mid-session; keep trying the others. Warn once per outage.
-                bool first;
-                lock (_failingInterfaces) first = _failingInterfaces.Add(index);
-                if (first) Log.Warn(Cat, $"mDNS send on interface {index} failed: {ex.SocketErrorCode} ({ex.Message})");
+                if (_failingInterfaces.Add(index)) Log.Warn(Cat, $"mDNS send on interface {index} failed: {ex.SocketErrorCode} ({ex.Message})");
             }
         }
     }
@@ -174,8 +220,10 @@ public sealed class MdnsClient : IMdnsTransport
     {
         if (_disposed) return;
         _disposed = true;
+        NetworkChange.NetworkAddressChanged -= OnAddressChanged;
+        _settle.Dispose();
         _cts.Cancel();
-        _socket.Dispose();
+        lock (_sendLock) _socket.Dispose();
         _cts.Dispose();
     }
 }

@@ -23,7 +23,7 @@ public sealed class AirPlayBrowser : IDisposable
         public string? Host;
         public int Port;
         public IReadOnlyDictionary<string, string>? Txt;
-        public DateTime LastSeenUtc;
+        public long LastSeen;   // Environment.TickCount64
         public DateTime LastProbeUtc;
         public int ProbeCount;
     }
@@ -39,12 +39,15 @@ public sealed class AirPlayBrowser : IDisposable
     /// <summary>Fired with a full snapshot whenever the merged device list changes.</summary>
     public event Action<IReadOnlyList<AirPlayDevice>>? DevicesChanged;
 
-    public AirPlayBrowser(IMdnsTransport? transport = null)
+    public AirPlayBrowser(IMdnsTransport? transport = null) : this(transport, TimeSpan.FromSeconds(1)) { }
+
+    /// <param name="second">Length of one "second" of the schedule; tests shorten it.</param>
+    internal AirPlayBrowser(IMdnsTransport? transport, TimeSpan second)
     {
+        _second = second;
         _ownsMdns = transport is null;
         _mdns = transport;
-        if (_mdns is not null)
-            _mdns.MessageReceived += OnMessage;
+        if (_mdns is not null) Attach(_mdns);
     }
 
     public void Start()
@@ -60,40 +63,67 @@ public sealed class AirPlayBrowser : IDisposable
                 Log.Error(Cat, $"mDNS could not start: {ex.Message}", ex);
                 throw;
             }
-            _mdns.MessageReceived += OnMessage;
+            Attach(_mdns);
         }
         _mdns.Start();
         if (_queryLoop is null) Log.Info(Cat, $"browsing {AirPlayService} and {RaopService}");
         _queryLoop ??= Task.Run(QueryLoopAsync);
     }
 
-    /// <summary>Sends an immediate browse query (used by the Refresh button).</summary>
+    private void Attach(IMdnsTransport mdns)
+    {
+        mdns.MessageReceived += OnMessage;
+        mdns.NetworkChanged += OnNetworkChanged;
+    }
+
+    /// <summary>
+    /// How long devices have to answer a new search (start, Refresh, network change).
+    /// Whatever stays silent is removed at the end of it.
+    /// </summary>
+    public static readonly TimeSpan SearchWindow = TimeSpan.FromSeconds(4);
+
+    /// <summary>Starts a new search (the Refresh button): adapters are read again and silent devices removed.</summary>
     public void Refresh()
     {
-        Log.Info(Cat, "refresh: browse query sent");
-        try
-        {
-            _mdns?.Query(
-            [
-                (AirPlayService, DnsType.Ptr, false),
-                (RaopService, DnsType.Ptr, false),
-            ]);
-            ProbeIncompleteEntries();
-        }
-        catch (ObjectDisposedException) { }
-        Publish();
+        Log.Info(Cat, "refresh: searching again");
+        RequestSearch(SearchReason.Refresh);
+    }
+
+    private void OnNetworkChanged()
+    {
+        Log.Info(Cat, "network changed: searching again");
+        RequestSearch(SearchReason.Network);
+    }
+
+    [Flags]
+    private enum SearchReason { None = 0, Refresh = 1, Network = 2 }
+
+    private readonly TimeSpan _second;
+    private readonly SemaphoreSlim _wake = new(0, 1);
+    private int _requested; // SearchReason flags, taken by the query loop
+
+    private void RequestSearch(SearchReason reason)
+    {
+        Interlocked.Or(ref _requested, (int)reason);
+        try { _wake.Release(); }
+        catch (SemaphoreFullException) { } // the loop is already being woken
     }
 
     private const string Cat = "discovery";
 
     // Last published devices by id, compared to log appeared / changed / removed.
     private readonly Dictionary<string, string> _published = [];
+    private readonly object _publishLock = new();
 
     private void Publish()
     {
-        var devices = Snapshot();
-        LogDiff(devices);
-        DevicesChanged?.Invoke(devices);
+        // The receive loop and the query loop both publish: keep the snapshots in order.
+        lock (_publishLock)
+        {
+            var devices = Snapshot();
+            LogDiff(devices);
+            DevicesChanged?.Invoke(devices);
+        }
     }
 
     private void LogDiff(IReadOnlyList<AirPlayDevice> devices)
@@ -131,12 +161,40 @@ public sealed class AirPlayBrowser : IDisposable
             return BuildDevicesLocked();
     }
 
+    // Seconds between browse queries after a search starts: standard mDNS continuous-browse backoff.
+    private static readonly int[] Backoff = [1, 1, 2, 4, 8, 16];
+
+    // A device that missed every query for this long is gone (the usual SRV/A record lifetime).
+    private const int ExpirySeconds = 120;
+
     private async Task QueryLoopAsync()
     {
-        // 0s, 1s, 2s, 4s, ... capped at 16s — standard mDNS continuous-browse backoff.
-        var delay = TimeSpan.FromSeconds(1);
+        long Units(double seconds) => (long)(_second.TotalMilliseconds * seconds);
+        long started = Environment.TickCount64;
+        bool searching = true; // inside the search window, waiting for answers
+        bool searchAgain = false; // Refresh was pressed during the window
+        int step = 0;
         while (!_cts.IsCancellationRequested)
         {
+            long now = Environment.TickCount64;
+            long windowEnd = started + Units(SearchWindow.TotalSeconds);
+            if (searching && now >= windowEnd)
+            {
+                RemoveNotSeenSince(started);
+                searching = searchAgain;
+                searchAgain = false;
+                if (searching)
+                {
+                    started = now;
+                    windowEnd = started + Units(SearchWindow.TotalSeconds);
+                    step = 0;
+                }
+            }
+            else if (!searching)
+            {
+                RemoveNotSeenSince(now - Units(ExpirySeconds));
+            }
+
             try
             {
                 _mdns!.Query(
@@ -151,10 +209,48 @@ public sealed class AirPlayBrowser : IDisposable
                 return;
             }
 
-            try { await Task.Delay(delay, _cts.Token).ConfigureAwait(false); }
+            long wait = Units(Backoff[Math.Min(step, Backoff.Length - 1)]);
+            step++;
+            if (searching) wait = Math.Clamp(windowEnd - now, 1, wait);
+            try { await _wake.WaitAsync(TimeSpan.FromMilliseconds(wait), _cts.Token).ConfigureAwait(false); }
             catch (OperationCanceledException) { return; }
-            if (delay < TimeSpan.FromSeconds(16)) delay += delay;
+
+            var reason = (SearchReason)Interlocked.Exchange(ref _requested, 0);
+            // A wait that took far too long means the PC slept, maybe somewhere else: check every
+            // device again rather than expiring them all at once.
+            if (Environment.TickCount64 - now > wait + Units(30)) reason |= SearchReason.Network;
+            if (reason == SearchReason.None) continue;
+
+            _mdns!.RejoinInterfaces();
+            // Refresh during a search: query now, let that search finish, then run one more. Repeated
+            // clicks therefore cannot keep postponing the removal of silent devices.
+            if (searching && reason == SearchReason.Refresh) { searchAgain = true; continue; }
+            searchAgain = false;
+            started = Environment.TickCount64;
+            searching = true;
+            step = 0;
+            lock (_lock)
+                foreach (var e in _services.Values) e.ProbeCount = 0;
         }
+    }
+
+    /// <summary>Removes devices with no answer since <paramref name="cutoff"/>. One live service keeps its device whole.</summary>
+    private void RemoveNotSeenSince(long cutoff)
+    {
+        lock (_lock)
+        {
+            var silent = _services.Values.Where(e => e.LastSeen < cutoff).ToList();
+            if (silent.Count == 0) return;
+            var alive = _services.Values.Where(e => e.LastSeen >= cutoff).Select(DeviceIdOf).OfType<string>().ToHashSet();
+            silent.RemoveAll(e => DeviceIdOf(e) is { } id && alive.Contains(id));
+            if (silent.Count == 0) return;
+            foreach (var e in silent) _services.Remove(e.InstanceName);
+            // Their addresses belong to the old network too.
+            foreach (var e in silent)
+                if (e.Host is { } host && !_services.Values.Any(s => string.Equals(s.Host, host, StringComparison.OrdinalIgnoreCase)))
+                    _hostAddresses.Remove(host);
+        }
+        Publish();
     }
 
     /// <summary>
@@ -209,7 +305,7 @@ public sealed class AirPlayBrowser : IDisposable
                         if (e.Host != srv.Target || e.Port != srv.Port) changed = true;
                         e.Host = srv.Target;
                         e.Port = srv.Port;
-                        e.LastSeenUtc = DateTime.UtcNow;
+                        e.LastSeen = Environment.TickCount64;
                         break;
                     }
 
@@ -220,7 +316,7 @@ public sealed class AirPlayBrowser : IDisposable
                         if (rr.Ttl == 0) { changed |= _services.Remove(rr.Name); break; }
                         if (e.Txt is null || !TxtEquals(e.Txt, txt.Pairs)) changed = true;
                         e.Txt = txt.Pairs;
-                        e.LastSeenUtc = DateTime.UtcNow;
+                        e.LastSeen = Environment.TickCount64;
                         break;
                     }
 
@@ -258,14 +354,14 @@ public sealed class AirPlayBrowser : IDisposable
             return _services.Remove(instanceName);
         if (_services.ContainsKey(instanceName))
         {
-            _services[instanceName].LastSeenUtc = DateTime.UtcNow;
+            _services[instanceName].LastSeen = Environment.TickCount64;
             return false;
         }
         _services[instanceName] = new ServiceEntry
         {
             InstanceName = instanceName,
             ServiceType = serviceType,
-            LastSeenUtc = DateTime.UtcNow,
+            LastSeen = Environment.TickCount64,
         };
         return true;
     }
@@ -277,7 +373,7 @@ public sealed class AirPlayBrowser : IDisposable
             {
                 InstanceName = instanceName,
                 ServiceType = serviceType,
-                LastSeenUtc = DateTime.UtcNow,
+                LastSeen = Environment.TickCount64,
             };
         return e;
     }
@@ -381,6 +477,7 @@ public sealed class AirPlayBrowser : IDisposable
         if (_mdns is not null)
         {
             _mdns.MessageReceived -= OnMessage;
+            _mdns.NetworkChanged -= OnNetworkChanged;
             if (_ownsMdns) _mdns.Dispose();
         }
         _cts.Dispose();

@@ -14,8 +14,19 @@ public class AirPlayBrowserTests
         public event Action<DnsMessage, IPEndPoint>? MessageReceived;
         public List<IReadOnlyList<(string Name, DnsType Type, bool UnicastResponse)>> Queries { get; } = [];
 
+        public event Action? NetworkChanged;
+        public int Rejoins;
+        /// <summary>Devices on the "network": sent back for every browse query.</summary>
+        public volatile DnsMessage[] Answers = [];
+
         public void Start() { }
-        public void Query(IReadOnlyList<(string Name, DnsType Type, bool UnicastResponse)> questions) => Queries.Add(questions);
+        public void RejoinInterfaces() => Interlocked.Increment(ref Rejoins);
+        public void ChangeNetwork() => NetworkChanged?.Invoke();
+        public void Query(IReadOnlyList<(string Name, DnsType Type, bool UnicastResponse)> questions)
+        {
+            lock (Queries) Queries.Add(questions);
+            foreach (var answer in Answers) Raise(answer);
+        }
         public void Raise(DnsMessage msg) => MessageReceived?.Invoke(msg, new IPEndPoint(IPAddress.Loopback, 5353));
         public void Dispose() { }
     }
@@ -47,6 +58,120 @@ public class AirPlayBrowserTests
     {
         Name = host, Type = DnsType.A, Class = 0x8001, Ttl = 120, Data = IPAddress.Parse(ip),
     };
+
+    private static readonly TimeSpan FastSecond = TimeSpan.FromMilliseconds(40);
+
+    private static DnsMessage Device(string name, string id, string ip) => Response(
+        Ptr("_airplay._tcp.local", $"{name}._airplay._tcp.local"),
+        Srv($"{name}._airplay._tcp.local", $"{name}.local", 7000),
+        Txt($"{name}._airplay._tcp.local", ("deviceid", id), ("model", "AppleTV14,1")),
+        A($"{name}.local", ip));
+
+    private static async Task<bool> Eventually(Func<bool> condition)
+    {
+        for (int i = 0; i < 250; i++)
+        {
+            if (condition()) return true;
+            await Task.Delay(20);
+        }
+        return condition();
+    }
+
+    private static string Names(AirPlayBrowser browser) => string.Join(",", browser.Snapshot().Select(d => d.Name));
+
+    [Fact]
+    public async Task Network_Change_Drops_Silent_Devices_And_Finds_New_Ones()
+    {
+        var transport = new FakeTransport { Answers = [Device("Home", "11:22:33:44:55:66", "192.0.2.10")] };
+        using var browser = new AirPlayBrowser(transport, FastSecond);
+        string published = "";
+        browser.DevicesChanged += d => published = string.Join(",", d.Select(x => x.Name));
+        browser.Start();
+        Assert.True(await Eventually(() => Names(browser) == "Home"));
+
+        transport.Answers = [Device("Cafe", "AA:BB:CC:DD:EE:FF", "198.51.100.7")];
+        transport.ChangeNetwork();
+
+        Assert.True(await Eventually(() => Names(browser) == "Cafe"), Names(browser));
+        Assert.True(await Eventually(() => published == "Cafe"), published);
+        Assert.Equal(1, transport.Rejoins);
+    }
+
+    [Fact]
+    public async Task Refresh_Reads_The_Adapters_Again_And_Drops_Silent_Devices()
+    {
+        var transport = new FakeTransport { Answers = [Device("Home", "11:22:33:44:55:66", "192.0.2.10")] };
+        using var browser = new AirPlayBrowser(transport, FastSecond);
+        browser.Start();
+        Assert.True(await Eventually(() => Names(browser) == "Home"));
+        await Task.Delay(FastSecond * 5); // past the first search window
+
+        transport.Answers = [];
+        browser.Refresh();
+
+        Assert.True(await Eventually(() => Names(browser) == ""), Names(browser));
+        Assert.True(transport.Rejoins >= 1);
+    }
+
+    [Fact]
+    public async Task Refresh_During_A_Search_Still_Drops_A_Device_That_Just_Went_Silent()
+    {
+        var transport = new FakeTransport { Answers = [Device("Home", "11:22:33:44:55:66", "192.0.2.10")] };
+        using var browser = new AirPlayBrowser(transport, TimeSpan.FromMilliseconds(200));
+        browser.Start();
+        Assert.True(await Eventually(() => Names(browser) == "Home"));
+
+        transport.Answers = []; // it answered this search, then went away
+        browser.Refresh();
+
+        // Two windows are 1.6 s; the 120 s expiry would take 24 s here.
+        Assert.True(await Eventually(() => Names(browser) == ""), Names(browser));
+    }
+
+    [Fact]
+    public async Task Device_That_Still_Answers_Survives_A_New_Search_Whole()
+    {
+        var transport = new FakeTransport { Answers = [Device("Home", "11:22:33:44:55:66", "192.0.2.10")] };
+        using var browser = new AirPlayBrowser(transport, FastSecond);
+        browser.Start();
+        // Its RAOP half was heard once and is not repeated.
+        transport.Raise(Response(
+            Ptr("_raop._tcp.local", "112233445566@Home._raop._tcp.local"),
+            Srv("112233445566@Home._raop._tcp.local", "Home.local", 7001)));
+        Assert.True(await Eventually(() => browser.Snapshot() is [{ RaopPort: 7001, AirPlayPort: 7000 }]));
+        bool everEmpty = false;
+        browser.DevicesChanged += d => everEmpty |= d.Count == 0;
+
+        transport.ChangeNetwork();
+        await Task.Delay(FastSecond * 10);
+
+        var device = Assert.Single(browser.Snapshot());
+        Assert.Equal(7001, device.RaopPort);
+        Assert.Equal(IPAddress.Parse("192.0.2.10"), Assert.Single(device.Addresses));
+        Assert.False(everEmpty);
+    }
+
+    [Fact]
+    public async Task Device_That_Stops_Answering_Expires_Without_A_Goodbye()
+    {
+        var transport = new FakeTransport { Answers = [Device("Home", "11:22:33:44:55:66", "192.0.2.10")] };
+        using var browser = new AirPlayBrowser(transport, TimeSpan.FromMilliseconds(10));
+        browser.Start();
+        Assert.True(await Eventually(() => Names(browser) == "Home"));
+        await Task.Delay(100);
+
+        transport.Answers = [];
+
+        Assert.True(await Eventually(() => Names(browser) == ""), Names(browser));
+    }
+
+    [Fact]
+    public void Mdns_Client_Rejoins_The_Real_Adapters_Without_Throwing()
+    {
+        using var client = new MdnsClient();
+        client.RejoinInterfaces();
+        client.Query([("_airplay._tcp.local", DnsType.Ptr, false)]);
+    }
 
     [Fact]
     public void Merges_AirPlay_And_Raop_Advertisements_Into_One_Device()

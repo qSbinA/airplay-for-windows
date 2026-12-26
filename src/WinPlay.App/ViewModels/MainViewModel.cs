@@ -32,6 +32,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
     private bool _isSendingAudio;
     private bool _panelVisible;
     private IReadOnlyList<AirPlayDevice> _knownDevices = [];
+    private HashSet<string> _presentKeys = []; // rows in the last discovery snapshot
     private IReadOnlyList<MirrorStatsSample> _currentStats = [];
     private TaskCompletionSource<string?>? _pinRequest;
     private string? _pinDeviceName;
@@ -103,8 +104,9 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         Status = "Refreshing discovery…";
         Log.Debug("ui", "refresh requested");
         _browser.Refresh();
-        // A refresh that finds nothing new raises no snapshot; put the normal status back anyway.
-        _ = Task.Delay(TimeSpan.FromSeconds(3)).ContinueWith(_ => Post(RefreshStatus), TaskScheduler.Default);
+        // A refresh that finds nothing new raises no snapshot; put the normal status back anyway,
+        // once devices that did not answer are gone.
+        _ = Task.Delay(AirPlayBrowser.SearchWindow + TimeSpan.FromMilliseconds(300)).ContinueWith(_ => Post(RefreshStatus), TaskScheduler.Default);
     }
 
     // ------------------------------------------------------------ streaming state
@@ -429,7 +431,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         int before = _knownDevices.Count;
         _knownDevices = devices;
         var byKey = Rows.ToDictionary(r => r.Key);
-        var seen = new HashSet<string>();
+        var seen = _presentKeys = [];
         double defaultVolume = SettingsStore.Current.DefaultVolumePercent;
         for (int i = 0; i < entries.Count; i++)
         {
@@ -452,27 +454,40 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
                 Log.Debug("discovery", $"found {entry.DisplayName} ({entry.Subtitle})");
             }
         }
-        for (int i = Rows.Count - 1; i >= 0; i--)
-        {
-            string key = Rows[i].Key;
-            if (!seen.Contains(key) && !_streams.IsAudioActive(key) && !_streams.IsMirroring(key)
-                && !_streams.IsMirrorStarting(key))
-            {
-                Log.Debug("discovery", $"lost {Rows[i].DisplayName}");
-                Rows.RemoveAt(i);
-            }
-        }
         if (devices.Count != before) Log.Debug("discovery", $"{devices.Count} device(s), {entries.Count} destination(s)");
         _deviceCount = devices.Count;
-        RefreshStatus();
+        RefreshStatus(); // also removes the rows of lost devices
         OnPropertyChanged(nameof(HasNoDevices));
         OnPropertyChanged(nameof(HasDevices));
         OnPropertyChanged(nameof(KnownDevices));
         KnownDevicesChanged?.Invoke();
     }
 
+    /// <summary>
+    /// Removes rows whose device is gone. A row that is casting stays until the cast ends, so this
+    /// runs on every status change and not only when discovery reports something.
+    /// </summary>
+    private void RemoveLostRows()
+    {
+        int before = Rows.Count;
+        for (int i = Rows.Count - 1; i >= 0; i--)
+        {
+            string key = Rows[i].Key;
+            if (!_presentKeys.Contains(key) && !_streams.IsAudioActive(key) && !_streams.IsMirroring(key)
+                && !_streams.IsMirrorStarting(key))
+            {
+                Log.Debug("discovery", $"lost {Rows[i].DisplayName}");
+                Rows.RemoveAt(i);
+            }
+        }
+        if (Rows.Count == before) return;
+        OnPropertyChanged(nameof(HasNoDevices));
+        OnPropertyChanged(nameof(HasDevices));
+    }
+
     private void RefreshStatus()
     {
+        RemoveLostRows();
         int active = _streams.ActiveCount;
         Status = active > 0
             ? $"Streaming to {active} destination{(active == 1 ? "" : "s")}"

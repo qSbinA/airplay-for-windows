@@ -601,6 +601,7 @@ the export with `AutoHideSuspended` set while the Save dialog is open.
 
 ```
 MdnsClient (UDP 0.0.0.0:5353, reuse addr, joins 224.0.0.251 on every IPv4 interface, QM queries)
+   │ NetworkChanged (NetworkAddressChanged event, 1 s settle); RejoinInterfaces() on every new search
    │ DnsMessage per packet (thread pool)
    ▼
 AirPlayBrowser  PTR/SRV/TXT/A/AAAA for _airplay._tcp + _raop._tcp, merged by device id
@@ -614,7 +615,14 @@ MainViewModel.Apply → Rows (PickerRowViewModel)
 
 `AirPlayDevice.IsMirroringCandidate` = Apple TV subtype, or (not a HomePod and the
 `SupportsAirPlayScreen` feature bit). `SupportsAudio` = the audio feature bit or a RAOP
-port. "Refresh" calls `AirPlayBrowser.Refresh()` (an immediate query).
+port.
+
+A **new search** starts on launch, on Refresh (`AirPlayBrowser.Refresh()`), when Windows reports an
+address change, and after sleep (a query wait that ran more than 30 s over). It joins the multicast
+group again on the adapters that are up now, because adapters and their index numbers change while the
+app runs, restarts the query backoff, and after `SearchWindow` (4 s) removes every device that did not
+answer. Between searches a device expires after 120 s without an answer. With no network at launch the
+app waits for the change event. `MainViewModel.RemoveLostRows` keeps a casting row until its cast ends.
 
 ### 10.2 Pairing and credentials
 
@@ -804,6 +812,7 @@ mirror's NTP clock, not `RaopSession` or PTP.
 By design, only:
 - the mDNS receive loop (blocked in a receive) and the browse query, which backs off to
   one query every 16 s;
+- a Windows callback for network address changes (no timer until one arrives);
 - the tray window's message loop;
 - the log writer task (blocked on its channel).
 

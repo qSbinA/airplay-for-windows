@@ -17,7 +17,7 @@ body:
     id: app-version
     attributes:
       label: AirPlay for Windows version
-      description: Settings > About in the panel, or the Setup file name (for example 1.0.0).
+      description: Settings > About in the panel, or the Setup file name (for example 1.0.1).
     validations:
       required: true
   - type: input

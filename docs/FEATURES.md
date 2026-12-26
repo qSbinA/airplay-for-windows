@@ -113,16 +113,20 @@ Trace for more detail.
 - **Code:** Core `Discovery/AirPlayBrowser.cs`, `Discovery/DevicePicker.cs`;
   `ViewModels/MainViewModel.cs` (`OnDevicesChanged`, `Apply`, `RefreshStatus`);
   `ViewModels/PickerRowViewModel.cs`; `Pages/HomePage.xaml`.
-- **Verify:** devices appear within a few seconds of opening. Unplug a speaker: after its
-  mDNS record expires the row disappears, unless it is streaming. Log level Debug:
+- **Changing network:** when the PC joins another Wi-Fi or wakes from sleep, the app searches again
+  by itself. Devices that do not answer within 4 s are removed; new ones appear.
+- **Verify:** devices appear within a few seconds of opening. Unplug a speaker: after about 2 minutes
+  without an answer the row disappears, unless it is streaming. Log level Debug:
   `[discovery] found <name> (<subtitle>)`.
 
 ### Refresh
-- **What:** the round ↻ button sends an immediate mDNS browse. The subtitle reads
-  "Refreshing discovery…" for up to 3 s.
+- **What:** the round ↻ button starts a new search: the network adapters are read again, and
+  devices that do not answer within 4 s are removed (pressed during a search, it runs one more
+  after it). The subtitle reads
+  "Refreshing discovery…" meanwhile.
 - **Code:** `HomePage.Refresh_Click` → `MainViewModel.RefreshDevices` →
   `AirPlayBrowser.Refresh`.
-- **Verify:** click it: `[discovery] refresh: browse query sent`.
+- **Verify:** click it: `[discovery] refresh: searching again`.
 
 ### Mirror Screen
 - **What:** on receivers that advertise AirPlay screen support (Apple TV, Macs, AirPlay 2
