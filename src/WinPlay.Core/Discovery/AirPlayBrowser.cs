@@ -24,6 +24,7 @@ public sealed class AirPlayBrowser : IDisposable
         public int Port;
         public IReadOnlyDictionary<string, string>? Txt;
         public long LastSeen;   // Environment.TickCount64
+        public int SeenInSearch; // the _search it last answered in
         public DateTime LastProbeUtc;
         public int ProbeCount;
     }
@@ -101,6 +102,11 @@ public sealed class AirPlayBrowser : IDisposable
     private readonly TimeSpan _second;
     private readonly SemaphoreSlim _wake = new(0, 1);
     private int _requested; // SearchReason flags, taken by the query loop
+
+    // Number of the running search, under _lock. A device is silent when it did not answer this one.
+    // Counted, not timed: the clock moves in steps of about 15 ms, so a device heard just before a
+    // search started could carry the same time as the search and look as if it had answered it.
+    private int _search;
 
     private void RequestSearch(SearchReason reason)
     {
@@ -180,7 +186,7 @@ public sealed class AirPlayBrowser : IDisposable
             long windowEnd = started + Units(SearchWindow.TotalSeconds);
             if (searching && now >= windowEnd)
             {
-                RemoveNotSeenSince(started);
+                RemoveWhere(e => e.SeenInSearch != _search);
                 searching = searchAgain;
                 searchAgain = false;
                 if (searching)
@@ -188,11 +194,13 @@ public sealed class AirPlayBrowser : IDisposable
                     started = now;
                     windowEnd = started + Units(SearchWindow.TotalSeconds);
                     step = 0;
+                    lock (_lock) _search++;
                 }
             }
             else if (!searching)
             {
-                RemoveNotSeenSince(now - Units(ExpirySeconds));
+                long cutoff = now - Units(ExpirySeconds);
+                RemoveWhere(e => e.LastSeen < cutoff);
             }
 
             try
@@ -230,18 +238,21 @@ public sealed class AirPlayBrowser : IDisposable
             searching = true;
             step = 0;
             lock (_lock)
+            {
+                _search++;
                 foreach (var e in _services.Values) e.ProbeCount = 0;
+            }
         }
     }
 
-    /// <summary>Removes devices with no answer since <paramref name="cutoff"/>. One live service keeps its device whole.</summary>
-    private void RemoveNotSeenSince(long cutoff)
+    /// <summary>Removes devices whose services are all <paramref name="isSilent"/>. One live service keeps its device whole.</summary>
+    private void RemoveWhere(Func<ServiceEntry, bool> isSilent)
     {
         lock (_lock)
         {
-            var silent = _services.Values.Where(e => e.LastSeen < cutoff).ToList();
+            var silent = _services.Values.Where(isSilent).ToList();
             if (silent.Count == 0) return;
-            var alive = _services.Values.Where(e => e.LastSeen >= cutoff).Select(DeviceIdOf).OfType<string>().ToHashSet();
+            var alive = _services.Values.Where(e => !isSilent(e)).Select(DeviceIdOf).OfType<string>().ToHashSet();
             silent.RemoveAll(e => DeviceIdOf(e) is { } id && alive.Contains(id));
             if (silent.Count == 0) return;
             foreach (var e in silent) _services.Remove(e.InstanceName);
@@ -305,7 +316,7 @@ public sealed class AirPlayBrowser : IDisposable
                         if (e.Host != srv.Target || e.Port != srv.Port) changed = true;
                         e.Host = srv.Target;
                         e.Port = srv.Port;
-                        e.LastSeen = Environment.TickCount64;
+                        SeenLocked(e);
                         break;
                     }
 
@@ -316,7 +327,7 @@ public sealed class AirPlayBrowser : IDisposable
                         if (rr.Ttl == 0) { changed |= _services.Remove(rr.Name); break; }
                         if (e.Txt is null || !TxtEquals(e.Txt, txt.Pairs)) changed = true;
                         e.Txt = txt.Pairs;
-                        e.LastSeen = Environment.TickCount64;
+                        SeenLocked(e);
                         break;
                     }
 
@@ -354,7 +365,7 @@ public sealed class AirPlayBrowser : IDisposable
             return _services.Remove(instanceName);
         if (_services.ContainsKey(instanceName))
         {
-            _services[instanceName].LastSeen = Environment.TickCount64;
+            SeenLocked(_services[instanceName]);
             return false;
         }
         _services[instanceName] = new ServiceEntry
@@ -362,8 +373,15 @@ public sealed class AirPlayBrowser : IDisposable
             InstanceName = instanceName,
             ServiceType = serviceType,
             LastSeen = Environment.TickCount64,
+            SeenInSearch = _search,
         };
         return true;
+    }
+
+    private void SeenLocked(ServiceEntry e)
+    {
+        e.LastSeen = Environment.TickCount64;
+        e.SeenInSearch = _search;
     }
 
     private ServiceEntry GetOrAddLocked(string instanceName, string serviceType)
@@ -374,6 +392,7 @@ public sealed class AirPlayBrowser : IDisposable
                 InstanceName = instanceName,
                 ServiceType = serviceType,
                 LastSeen = Environment.TickCount64,
+                SeenInSearch = _search,
             };
         return e;
     }

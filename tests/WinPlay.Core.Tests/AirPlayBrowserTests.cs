@@ -20,7 +20,13 @@ public class AirPlayBrowserTests
         public volatile DnsMessage[] Answers = [];
 
         public void Start() { }
-        public void RejoinInterfaces() => Interlocked.Increment(ref Rejoins);
+        /// <summary>Heard once more while the adapters are being switched, just before the new search starts.</summary>
+        public DnsMessage? LastWords;
+        public void RejoinInterfaces()
+        {
+            Interlocked.Increment(ref Rejoins);
+            if (Interlocked.Exchange(ref LastWords, null) is { } late) Raise(late);
+        }
         public void ChangeNetwork() => NetworkChanged?.Invoke();
         public void Query(IReadOnlyList<(string Name, DnsType Type, bool UnicastResponse)> questions)
         {
@@ -163,6 +169,24 @@ public class AirPlayBrowserTests
         transport.Answers = [];
 
         Assert.True(await Eventually(() => Names(browser) == ""), Names(browser));
+    }
+
+    [Fact]
+    public async Task Device_That_Answers_While_The_Network_Changes_Is_Still_Dropped()
+    {
+        // The normal expiry (120 "seconds") is 12 s here, well past the 5 s this test waits, so only
+        // the search that follows the network change can remove the device.
+        var home = Device("Home", "11:22:33:44:55:66", "192.0.2.10");
+        var transport = new FakeTransport { Answers = [home] };
+        using var browser = new AirPlayBrowser(transport, TimeSpan.FromMilliseconds(100));
+        browser.Start();
+        Assert.True(await Eventually(() => Names(browser) == "Home"));
+
+        transport.Answers = [Device("Cafe", "AA:BB:CC:DD:EE:FF", "198.51.100.7")];
+        transport.LastWords = home;
+        transport.ChangeNetwork();
+
+        Assert.True(await Eventually(() => Names(browser) == "Cafe"), Names(browser));
     }
 
     [Fact]

@@ -14,9 +14,9 @@
     <!-- Version and product details shown in About, Explorer's file properties and Setup
          (installer\AirPlayForWindows.iss reads the file version). Bump Version, AssemblyVersion
          and FileVersion together for a release. -->
-    <Version>1.0.2</Version>
-    <AssemblyVersion>1.0.2.0</AssemblyVersion>
-    <FileVersion>1.0.2.0</FileVersion>
+    <Version>1.0.3</Version>
+    <AssemblyVersion>1.0.3.0</AssemblyVersion>
+    <FileVersion>1.0.3.0</FileVersion>
     <Product>AirPlay for Windows</Product>
     <AssemblyTitle>AirPlay for Windows</AssemblyTitle>
     <Description>AirPlay for Windows: mirror your screen and play PC audio on AirPlay TVs and speakers</Description>

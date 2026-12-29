@@ -9,6 +9,13 @@ AirPlay for Windows is a fork of [WinPlay](https://github.com/dineshdhotrad/WinP
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-29
+
+### Fixed
+- **No leftover devices after a network change.** A device that answered at the very moment your PC
+  changed networks could stay in the list for up to two minutes, even though it was no longer there.
+  It now goes away after about four seconds, like the others.
+
 ## [1.0.2] - 2026-12-29
 
 The app itself works the same as 1.0.1.
@@ -103,7 +110,8 @@ These versions were released by the WinPlay project and are listed for completen
   pair-verify pairing with encrypted storage, FairPlay setup, screen mirroring with H.264, Now
   Playing information, automatic audio reconnect, a WinUI 3 tray flyout and a command-line tool.
 
-[Unreleased]: https://github.com/qSbinA/airplay-for-windows/compare/v1.0.2...HEAD
+[Unreleased]: https://github.com/qSbinA/airplay-for-windows/compare/v1.0.3...HEAD
+[1.0.3]: https://github.com/qSbinA/airplay-for-windows/releases/tag/v1.0.3
 [1.0.2]: https://github.com/qSbinA/airplay-for-windows/releases/tag/v1.0.2
 [1.0.1]: https://github.com/qSbinA/airplay-for-windows/releases/tag/v1.0.1
 [1.0.0]: https://github.com/qSbinA/airplay-for-windows/releases/tag/v1.0.0
