@@ -32,9 +32,8 @@ Examples of unacceptable behavior:
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the
-project maintainer privately: open a
-[private report](https://github.com/qSbinA/airplay-for-windows/security/advisories/new) on the
-repository's Security tab, or open an issue that only asks for a private way to get in touch. All complaints will be reviewed and
+project maintainer: open an [issue](https://github.com/qSbinA/airplay-for-windows/issues) that only
+asks for a private way to get in touch, without any details. All complaints will be reviewed and
 investigated promptly and fairly. The maintainer is obligated to respect the privacy and
 security of the reporter of any incident.
 

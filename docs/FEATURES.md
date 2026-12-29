@@ -98,7 +98,8 @@ Trace for more detail.
   `MainViewModel.RefreshStatus`.
 - **Verify:** Log level Debug, open and close the panel, and wait 3 s:
   `[ui] memory trimmed: working set X MB -> Y MB`. Task Manager → Details → Working set.
-  Idle, the app uses about 23 MB of memory.
+  Waiting in the tray, it uses about 23 MB after a quiet start and about 28 MB after the panel has
+  been opened (working set). Private memory is higher: about 70 MB, and about 144 MB afterwards.
 
 ---
 
@@ -243,6 +244,8 @@ Default `settings.json`:
   "LastGoodMbps": {},
   "MirrorIncludesAudio": true,
   "HdrMatch": "Auto",
+  "HdrCheckedAt": null,
+  "HdrCheckSummary": null,
   "LaptopVolumeControlsAirPlay": true,
   "MuteThisPcWhileCasting": true,
   "DefaultVolumePercent": 25,
@@ -268,7 +271,7 @@ Default `settings.json`:
 | Frame rate | 30 or 60 fps capture and encode. | 60 fps | `StreamController.StartMirrorAsync` → `new ScreenMirrorSource(settings.MirrorFps, …)` | Start mirroring: `[mirror] starting mirroring to TV (…) at 30 fps …` and `[encoder] capture … → encode … @ 30fps`. The stats card target shows "x / 30". |
 | Quality | Auto (adaptive), High 25, Balanced 12, Data saver 6 Mbps, and Ultra (adaptive, only shown when the Ultra switch is on). Auto starts at width × height × fps × 0.10 bits (or the receiver's last good rate) and moves between 6 and 25 Mbps, or up to C with Ultra on. Ultra moves between 25 and C and starts at the receiver's last good rate, or 0.8 × C when none is saved (clamped to 25..C). C = min(receiver cap, network cap). High/Balanced/Data saver are fixed, held at C if above it. A change while mirroring re-plans the running cast at once (same receiver, link and encode size; the saved last good rate is not used again): the target is clamped into the new range, or jumps to the new start when that is higher (Auto → Ultra), and probing starts again. See "Adaptive bitrate" below. | Auto | `AppSettings.BitrateFor`, `AppSettings.ModeFor` → `StreamController.StartMirrorAsync` (`AdaptiveBitrate`) → Core `Mirror/BitratePlan.cs` → `ScreenMirrorSource` (`chooseStartBitrateMbps`) | `[bitrate] TV: bitrate plan: Auto adaptive 6-25 Mbps, start 11 (estimate) …`, then `[encoder] capture … → encode … N Mbps (adaptive start)`. Fixed: `bitrate plan: High fixed 25 Mbps …`. Changed mid-cast: `bitrate plan: … (changed during the cast)`, then `re-plan: …`. |
 | Ultra | Adds the fifth quality segment "Ultra · 25+ Mbps" and lets Auto climb above 25 Mbps. Turning it off while Ultra is picked sets Quality back to Auto. A settings.json with `"MirrorQuality": "Ultra"` but Ultra off loads as Auto. Applies to a running cast at once (Auto with Ultra on can climb past 25 Mbps right away). | Off | `AppSettings.UltraEnabled`; `SettingsViewModel.UltraEnabled`, `IsQualityUltra`; `SettingsPage.xaml` (Ultra row, Ultra segment); `SettingsStore.Sanitize` | Turn it on: the segment appears, log `[settings] Ultra quality on`. Pick Ultra and mirror: `bitrate plan: Ultra adaptive 25-50 Mbps …` on a TV with AirPlay (Wi-Fi permitting). The stats line ends in "· Ultra" while the target is in the Ultra range. |
-| Include sound | Sends this PC's sound inside the mirroring session (the TV keeps A/V in sync). It is also skipped when the TV does not grant an audio stream, or when an Audio-only stream to the same device is already running. | On | `StreamController.StartMirrorAsync` (`withAudio`) | `[mirror] mirroring to TV (sound on|off)`. |
+| Include sound | Sends this PC's sound inside the mirroring session (the TV keeps A/V in sync). It is also skipped when the TV does not grant an audio stream. An Audio-only stream to the same device is stopped first, and the mirror carries the sound. | On | `StreamController.StartMirrorAsync` (`withAudio`) | `[mirror] mirroring to TV (sound on|off)`. |
 | Match HDR colours | **Auto** (the original behaviour): when Windows reports HDR for the display, capture the FP16 desktop and tone-map it to SDR BT.709 at the display's SDR white level; checked at every mirroring start, so HDR turned on later needs nothing. **On**: also ask for the FP16 desktop when the display does not report HDR (a display or driver that misreports it); an SDR desktop that comes back as FP16 is mapped at the 80-nit reference. **Off**: ask only for the legacy 8-bit capture. Some PCs return FP16 even then, so it is still mapped (log `HDR match Off, but Windows returned FP16 anyway`). **Run HDR match** checks the display (HDR on/off, colour space, SDR white level, whether the FP16 capture opens; the capture probe is skipped while mirroring), saves the result (`HdrCheckedAt`, `HdrCheckSummary`) and shows one sentence, kept as "Last check …" for later visits. | Auto | `AppSettings.HdrMatch` (`HdrMatchMode` in `Capture/DisplayColorCheck.cs`); `SettingsViewModel.IsHdrAuto/On/Off`, `RunHdrCheck`; `Services/HdrMatchCommand.cs`; `StreamController.StartMirrorAsync` → `ScreenMirrorSource(hdrMatch:)` → `DesktopDuplicator(hdrMatch)` | Run HDR match on a PC with HDR on: `[settings] HDR match check: HDR on (RgbFullG2084NoneP2020), SDR white N nits, FP16 capture ok, setting Auto`. Mirror: `[capture] display HDR on (…), SDR white N nits, capture R16G16B16A16_Float, HDR match Auto → tone-mapped to SDR BT.709`. |
 
 **`WinPlay.App.exe --hdr-match [auto|on|off] [--out <file>]`** (for Setup, silent). Runs the

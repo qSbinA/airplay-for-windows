@@ -17,7 +17,8 @@ work, see [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 - **Click the AirPlay icon** next to the clock (the two-screens symbol; it may be behind the `^`
   arrow), or press **Ctrl+Alt+A**. The panel opens above the tray.
 - Opening AirPlay for Windows from the Start menu while it is already running also opens the panel.
-- Close it with the **X** at the top right, **Esc**, or by clicking anywhere else. Closing the
+- On the main page, close it with the **X** at the top right or **Esc**. On other pages Esc goes back.
+  Clicking anywhere else also closes it, except while it waits for a PIN. Closing the
   panel does not quit the app: it keeps waiting in the tray.
 
 ![The panel](images/home-light.png)

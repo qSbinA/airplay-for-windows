@@ -7,7 +7,7 @@ namespace WinPlay.Core.Fairplay;
 
 /// <summary>
 /// Low-level primitives of Apple's FairPlay SAP (Session Authentication Protocol),
-/// ported byte-for-byte from omarroth/doubletake's clean-room Go implementation
+/// ported byte-for-byte from omarroth/doubletake's Go implementation
 /// (internal/airplay/fairplay_*.go). None of this is a standard cryptographic hash —
 /// it is Apple's proprietary obfuscated construction, reproduced here for same-LAN
 /// interop with Apple TV screen mirroring. Verified against doubletake's golden

@@ -8,7 +8,7 @@ welcome. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 Open an issue and pick **Bug report**. Please include:
 
 - Your Windows version (Settings > System > About) and graphics card.
-- The AirPlay for Windows version (Settings > About in the panel, or the Setup file name).
+- The AirPlay for Windows version (Settings > About in the panel).
 - The device you cast to (for example "Apple TV 4K" or the TV brand and model) and whether it is
   mirroring or audio only.
 - What you did, what you expected, and what happened.
@@ -41,8 +41,8 @@ setting, a page, a log category or a statistic. After a change to `src/WinPlay.C
 
 ## Ground rules
 
-- **No Apple code or key material.** This is an interoperability project. Do not paste Apple
-  source, disassembly or private keys. Protocol facts and behaviour seen on the wire are fine.
+- **No Apple code, and no new key material.** This is an interoperability project. Do not paste Apple
+  source, disassembly or private keys. The fixed FairPlay values already here come from doubletake. Protocol facts and behaviour seen on the wire are fine.
 - **Mind the licenses.** The project is GPL-3.0-or-later. Ported code must have a compatible
   license and be credited in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). New files start
   with `// SPDX-License-Identifier: GPL-3.0-or-later`.
@@ -53,7 +53,7 @@ setting, a page, a log category or a statistic. After a change to `src/WinPlay.C
 - **Logging.** Use `WinPlay.Core.Diagnostics.Log` with a lower-case category. Busy code paths log
   at Trace, behind `Log.IsEnabled`. **Never log keys, PINs, credential bytes or the `pk` TXT
   value**, and never add `credentials.dat` to the diagnostics zip.
-- **Quiet audio.** Any default or test volume must be quiet (about -24 dB or lower) and must never
+- **Quiet audio.** Any new default or test volume must be quiet (about -24 dB or lower) and must never
   step up to a loud level.
 - **Keep the program name.** The exe stays `WinPlay.App.exe`: the Start menu shortcut, Start with
   Windows and the pinned tray icon point at it.

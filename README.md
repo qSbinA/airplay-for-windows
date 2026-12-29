@@ -15,40 +15,51 @@
 <p align="center">
   <a href="https://github.com/qSbinA/airplay-for-windows/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/qSbinA/airplay-for-windows?label=version"></a>
   <img alt="Windows 11" src="https://img.shields.io/badge/Windows-11-0A84FF">
-  <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-34C759"></a>
+  <a href="LICENSE"><img alt="License: GPL-3.0, free and open source" src="https://img.shields.io/badge/license-GPL--3.0-34C759"></a>
 </p>
 
 <p align="center">
-  <img src="docs/images/home-light.png" width="300" alt="The AirPlay panel in light mode, listing a TV and speakers">
-  &nbsp;
-  <img src="docs/images/home-dark.png" width="300" alt="The AirPlay panel in dark mode">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/casting-dark.png">
+    <img src="docs/images/casting-light.png" width="340" alt="The panel while it shows the PC's screen on a TV: the TV's row is switched on, with the picture size, frame rate and quality under it. The device names are made up.">
+  </picture>
 </p>
 
-AirPlay for Windows is an AirPlay 2 sender for Windows. It sits in the tray next to the clock. Click
-its icon (or press **Ctrl+Alt+A**) and one panel opens with every AirPlay TV and speaker on your
-network. Click **Mirror Screen** to show your screen on a TV, or click a speaker to play your PC's
-sound on it. There is no big main window: everything lives in that panel.
+**Guides:** [Install](docs/INSTALL.md) · [Every feature](docs/FEATURES.md) · [When something doesn't work](docs/TROUBLESHOOTING.md)
 
-It is light when you are not casting: about 23 MB of memory and close to 0% CPU while it waits in
-the tray.
+## What it is
+
+AirPlay is the way Apple devices send pictures and sound to a TV or speaker over Wi-Fi. This app lets a Windows PC do it too. The app sits next to the clock. Click its icon, or press **Ctrl+Alt+A**, and a small panel lists every AirPlay TV and speaker on your network. Click **Mirror Screen** for the picture, or click a speaker for the sound.
+
+You need **Windows 11** and an AirPlay 2 TV, Apple TV, HomePod, AirPlay 2 speaker or Mac on the same network. There is no account, and the app sends nothing to the internet: it only talks to devices on your own network.
+
+> [!IMPORTANT]
+> **What was really tried.** The recorded tests used one Windows laptop (AMD graphics, HDR screen) and one Sony TV with AirPlay 2 built in, shortly before version 1.0.0. The TV accepted the picture, played a test tone and obeyed volume commands. There is no written note of how good the picture looked. A HomePod mini was used for sound tests, but no result is written down. There is no record yet of a test with an Apple TV, a Mac, a full-size HomePod, stereo pairs, several speakers at once, or Intel or NVIDIA graphics. If yours works, or doesn't, please [tell us](https://github.com/qSbinA/airplay-for-windows/issues).
 
 ## Features
+
+Mirrors your screen to a TV with the sound in step, plays sound on speakers and speaker groups, matches HDR colours, sets the quality to suit your Wi-Fi, and lets your keyboard's volume keys control the TV.
+
+It is light while it waits: Windows shows about 23 to 29 MB of memory in use and close to 0% CPU. (Windows also sets aside more for it: 70 to 145 MB before you cast, and 162 MB was measured after a cast. The app's own About page shows both numbers.)
+
+<details>
+<summary><b>All 22 features, with what each one does</b></summary>
 
 | Feature | What it does |
 |---|---|
 | **Screen mirroring** | Shows your main screen on an Apple TV, a TV with AirPlay 2 built in, or a Mac. The sound goes with the picture and stays in sync. Click **Mirror Screen** again, or **Stop AirPlay**, to stop. |
-| **Match HDR colours** | If Windows HDR is on, the picture is converted to normal (SDR) colours on your graphics card before it is sent (tone-mapped), so the TV shows the same colours and contrast you see instead of a washed-out picture. Settings > Screen mirroring > **Match HDR colours** controls this: **Auto** (recommended), **On** or **Off**. **Run HDR match** checks your display again and tells you what it found. Setup asks about it too. |
+| **Match HDR colours** | If Windows HDR is on, the picture is converted to normal (SDR) colours on your graphics card before it is sent (tone-mapped), so that the TV can show the colours and contrast you see instead of a washed-out picture. Settings > Screen mirroring > **Match HDR colours** controls this: **Auto** (recommended), **On** or **Off**. **Run HDR match** checks your display again and tells you what it found. Setup asks about it too. |
 | **Audio to speakers** | Plays your PC's sound on HomePods, HomePod minis, stereo pairs, Apple TVs and other AirPlay 2 speakers. Click the speaker's row to start or stop. |
 | **Speaker groups** | Stereo pairs and multi-room groups show as one row and play in sync. You can also play on several rows at the same time. |
 | **Volume slider** | Each playing device gets a volume slider under its row. All the way left mutes. |
-| **Quality: Auto** | The default. The app watches your Wi-Fi and raises or lowers the picture quality (the bitrate) by itself, between 6 and 25 Mbps. If the network gets busy, it lowers the quality before the picture freezes, and raises it again when things are clean. It remembers the best rate for each TV for next time. |
-| **Quality: High, Balanced, Data saver** | Fixed quality: High 25 Mbps (sharpest, needs strong Wi-Fi), Balanced 12 Mbps, Data saver 6 Mbps. |
+| **Quality: Auto** | The default. The app watches your Wi-Fi and raises or lowers the picture quality (the bitrate) by itself, between 6 and 25 Mbps. If the network gets busy, it lowers the quality to keep the picture moving, and raises it again when things are clean. It remembers the best rate for each TV for next time. |
+| **Quality: High, Balanced, Data saver** | A fixed quality: High 25 Mbps (sharpest, needs strong Wi-Fi), Balanced 12, Data saver 6. If your Wi-Fi or TV can't take that much, it is set lower at the start. It does not adapt while you mirror; Auto does. |
 | **Quality: Ultra** | Turn on the **Ultra** switch for a fifth choice, Ultra (25 Mbps and up, as high as your TV and Wi-Fi allow). With Ultra on, Auto can climb above 25 Mbps too. Good for strong Wi-Fi and an Apple TV 4K. |
 | **Frame rate** | 60 fps (smooth, the default) or 30 fps (lighter on Wi-Fi and the PC). |
 | **Include sound** | Sends your PC's sound to the TV together with the picture. Turn it off for picture only. |
 | **Laptop volume controls AirPlay** | On by default. While you cast sound, your keyboard's volume keys, the Windows volume slider and the mute key set the volume of the TV and speakers. Your PC stays silent so you do not hear everything twice, and gets its own volume back when you stop. |
 | **Mute this PC while casting** | Used when the volume link above is off. Silences your PC's speakers while their sound plays on AirPlay. |
-| **Starting volume** | The volume a new stream starts at (25% by default), so a cast never starts loud. |
+| **Starting volume** | The volume a cast starts at (25% by default). A device that joins while others play takes their current volume. With **Laptop volume controls AirPlay** off, a speaker you used before starts where its slider was, and a mirrored TV keeps the volume it already has, so check that it isn't loud. |
 | **Show what's playing** | Sends the song title, artist and cover art of what Windows is playing (for example Spotify or a browser) to your speakers and TV while you play audio. |
 | **PIN pairing** | The first time you use a TV that asks for it, the TV shows a 4-digit code. Type it into the panel once. The pairing is saved, encrypted for your Windows user, and later connections are silent. **Settings > Devices** lists paired TVs and lets you forget them. |
 | **Tray icon** | A line-drawn two-screens icon next to the clock. It follows your taskbar's light or dark colour and **turns blue while you are casting**. Right-click it for Settings, Logs, Stop casting, Start with Windows and Quit. |
@@ -57,13 +68,9 @@ the tray.
 | **Theme** | The panel follows Windows' light or dark mode, or you can pick Light or Dark. |
 | **Logs page** | A live log viewer with level and category filters, search, pause, copy and clear. While you mirror, a card at the top shows the picture size, frame rate, bitrate, dropped frames and more. |
 | **Export diagnostics** | Saves one zip with the logs, system and display information and the list of devices the app sees. Attach it to a bug report. It never contains your pairing keys. |
-| **Recovers by itself** | Display changes, a UAC prompt, the lock screen, a stalled graphics encoder or a Wi-Fi hiccup no longer freeze the picture: the app rebuilds what it needs and carries on. Audio reconnects by itself if the connection drops. |
+| **Recovers by itself** | Display changes, a UAC prompt, the lock screen, a stalled graphics encoder or a Wi-Fi hiccup may pause the picture for a moment, then the app picks up again by itself. Audio reconnects if the connection drops. If the TV itself ends the session, start mirroring again. |
 
-<p align="center">
-  <img src="docs/images/casting-light.png" width="300" alt="Mirroring to a TV, with the live picture size, frame rate and bitrate">
-  &nbsp;
-  <img src="docs/images/casting-dark.png" width="300" alt="Mirroring to a TV in dark mode">
-</p>
+</details>
 
 ## Download
 
@@ -74,7 +81,8 @@ Older versions and release notes are on the [Releases page](https://github.com/q
 
 1. Double-click the Setup file you downloaded. It installs for your user only, so it does not ask
    for an administrator password. You do not need to install .NET or anything else first.
-2. Follow the steps. Setup asks two things on a new install, both ticked by default:
+2. Accept the license and keep the folder it suggests. On a new install, Setup then asks two things,
+   both ticked by default:
    **Start AirPlay for Windows when I sign in**, and **Match HDR colours on the TV (recommended)**,
    which sets Settings > Match HDR colours to Auto (untick it for Off). The next page,
    **Default settings**, lists what the app starts with; there is nothing to choose there.
@@ -87,7 +95,7 @@ To update, run a newer Setup over the old one. Your settings and paired TVs are 
 
 ### "Windows protected your PC"
 
-The app is not code-signed yet, so Microsoft Defender SmartScreen may show a blue box when you open
+The app is not code-signed yet (it doesn't carry a paid certificate that tells Windows who made it), so Microsoft Defender SmartScreen may show a blue box when you open
 the Setup file. Click **More info**, then **Run anyway**. See
 [Troubleshooting](docs/TROUBLESHOOTING.md#windows-protected-your-pc) for more.
 
@@ -107,6 +115,11 @@ AirPlay needs that to find your devices.
 
 ## Settings
 
+Open them from the bottom of the panel. The defaults suit most people, and every change is saved at once.
+
+<details>
+<summary><b>Every setting, with its default</b></summary>
+
 Open them from the **AirPlay Settings** row at the bottom of the panel, or right-click the tray icon
 and choose **Settings...**. Every change is saved straight away.
 
@@ -125,21 +138,26 @@ and choose **Settings...**. Every change is saved straight away.
 | | Quality | Auto, High, Balanced, Data saver (and Ultra when the Ultra switch is on). Applies at once, even while you mirror. | Auto |
 | | Ultra | Adds the Ultra quality (25 Mbps and up) and lets Auto climb into it. | Off |
 | | Include sound | Sends your PC's sound with the picture. Applies the next time you start mirroring. | On |
-| | Match HDR colours | Auto: when Windows HDR is on, the picture is tone-mapped so the TV shows the colours and contrast you see. On: always captures in HDR and maps it, even if the display does not report HDR. Off: standard capture (with HDR on, the TV may look washed out). Applies the next time you start mirroring. | Auto |
+| | Match HDR colours | Auto: when Windows HDR is on, the picture is tone-mapped so the TV shows the colours and contrast you see. On: asks Windows for an HDR picture and maps it, even if the display does not report HDR. Most people never need it. Off: standard capture (with HDR on, the TV may look washed out). Applies the next time you start mirroring. | Auto |
 | | Run HDR match | Checks the display again (HDR on or off, SDR content brightness) and shows the result under the button. | |
 | Audio | Laptop volume controls AirPlay | Volume keys and the Windows slider set the TV and speaker volume. | On |
 | | Mute this PC while casting | Silences your PC while its sound plays on AirPlay (always on while the option above is on). | On |
-| | Starting volume | The volume a new stream starts at, 0 to 100%. | 25% |
+| | Starting volume | The volume a cast normally starts at, 0 to 100%. The exceptions are under **Starting volume** in the features table above. | 25% |
 | | Show what's playing on the TV | Song title, artist and cover art. | On |
 | Devices | Paired devices | Every TV you paired with a PIN. **Forget** one, or **Forget all devices**. A forgotten TV asks for its PIN again. | |
 | Advanced | Log level | How much the app writes to its log: Errors, Warnings, Info, Debug or Trace. | Info |
 | | Save log to file | Keeps a log file for troubleshooting. | On |
 | | Log file size | 1, 5, 10 or 20 MB per file (five files are kept). | 1 MB |
 | | View logs, Open log folder | Opens the Logs page, or the folder with the log files. | |
-| | Reset all settings | Puts every setting back to its default. Paired devices stay. | |
+| | Reset all settings | Puts the settings back to their defaults. Start with Windows and paired devices stay as they are. | |
 | About | About AirPlay for Windows | Version, live memory use, the data folder, and **Quit AirPlay**. | |
 
+</details>
+
 ## Logs and diagnostics
+
+<details>
+<summary><b>The log page, and the file for a bug report</b></summary>
 
 If something goes wrong, open **Settings > Advanced > View logs** (or right-click the tray icon and
 choose **View logs...**). **Export diagnostics...** saves everything needed for a bug report into one
@@ -151,6 +169,8 @@ zip file.
   <img src="docs/images/logs-dark.png" width="300" alt="The Logs page in dark mode">
 </p>
 
+</details>
+
 ## Uninstall
 
 Open **Settings > Apps > Installed apps**, find **AirPlay for Windows**, click **...** and choose
@@ -160,8 +180,11 @@ unmute them.
 
 ## Where things are kept
 
-Some folders still use the older names "AirPlayWindows" and "WinPlay", from the project this app is
-based on.
+<details>
+<summary><b>Folders and files</b></summary>
+
+Some folders still use older names: "WinPlay", from the project this app is based on, and
+"AirPlayWindows", an earlier name of this app.
 
 | What | Where |
 |---|---|
@@ -171,6 +194,8 @@ based on.
 | Paired TVs | `%APPDATA%\WinPlay\credentials.dat`, encrypted for your Windows user |
 
 In the log, the app calls itself "AirPlay Windows".
+
+</details>
 
 ## Requirements
 
@@ -200,6 +225,9 @@ In the log, the app calls itself "AirPlay Windows".
 
 ## Build from source
 
+<details>
+<summary><b>For programmers: how to build it</b></summary>
+
 You need Windows 11, the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) and Git.
 
 ```powershell
@@ -218,7 +246,12 @@ project this app is based on.
 The repository also has a command-line tool, `winplay`, for discovery, pairing, audio and mirroring
 tests. See [Usage](docs/USAGE.md#the-command-line-tool).
 
+</details>
+
 ## Documentation
+
+<details>
+<summary><b>All documents</b></summary>
 
 - [Install](docs/INSTALL.md): Setup, upgrade, uninstall, silent install and building the installer.
 - [Usage](docs/USAGE.md): the panel, mirroring, audio, settings, logs and the command-line tool.
@@ -229,6 +262,8 @@ tests. See [Usage](docs/USAGE.md#the-command-line-tool).
 - [Contributing](CONTRIBUTING.md): how to report a bug or send a change.
 - [Security](SECURITY.md): how to report a vulnerability.
 - [Changelog](CHANGELOG.md): what changed in each version.
+
+</details>
 
 ## Contributing
 
@@ -241,8 +276,9 @@ if you can. If you want to send a change, read [CONTRIBUTING.md](CONTRIBUTING.md
 AirPlay for Windows is a modified version of **[WinPlay](https://github.com/dineshdhotrad/WinPlay)**
 by Dinesh Dhotrad (version 0.1.1). The AirPlay protocol engine (discovery, pairing, audio streaming,
 the PTP clock, FairPlay setup and mirroring) comes from WinPlay. This fork rebuilt the app as a tray
-panel and reworked mirroring, capture, encoding, bitrate control and volume handling. Thank you to
-the WinPlay project.
+panel and reworked mirroring, capture, encoding, bitrate control and volume handling. It also includes
+code from [airplay-sender-windows](https://github.com/tling0001/airplay-sender-windows) by tling0001.
+Thank you to both projects.
 
 WinPlay itself builds on the open-source AirPlay community, most directly
 [doubletake](https://github.com/omarroth/doubletake) (FairPlay SAP),
@@ -250,7 +286,7 @@ WinPlay itself builds on the open-source AirPlay community, most directly
 [pyatv](https://github.com/postlund/pyatv) (pairing).
 
 Libraries used: [NAudio](https://github.com/naudio/NAudio) (Windows audio capture),
-[Bouncy Castle](https://www.bouncycastle.org/) (cryptography for pairing),
+[Bouncy Castle](https://github.com/bcgit/bc-csharp) (cryptography for pairing),
 [Vortice.Windows](https://github.com/amerkoleci/Vortice.Windows) (Direct3D 11, Media Foundation and
 the shader compiler), and Microsoft's System.Security.Cryptography.ProtectedData (encrypted pairing
 storage). The tests use [xUnit](https://xunit.net/). Full credits and licenses are in
@@ -271,4 +307,6 @@ AirPlay for Windows is free software under the **GNU General Public License, ver
 The exact terms are in [LICENSE](LICENSE).
 
 AirPlay for Windows is not affiliated with or endorsed by Apple Inc. AirPlay, Apple TV, HomePod and
-Mac are trademarks of Apple Inc. The app contains no Apple source code or key material.
+Mac are trademarks of Apple Inc. The app contains no Apple source code. The part that lets it talk to
+Apple devices (FairPlay) comes from the open-source doubletake project, including the fixed key values
+that project published.

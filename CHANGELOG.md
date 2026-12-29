@@ -9,6 +9,12 @@ AirPlay for Windows is a fork of [WinPlay](https://github.com/dineshdhotrad/WinP
 
 ## [Unreleased]
 
+### Changed
+- A new front page that says what was really tested.
+- Credit for airplay-sender-windows by tling0001, and the full license texts of every borrowed part,
+  in the repository and in Setup.
+- Corrected: the app does include fixed FairPlay values from the open-source doubletake project.
+
 ## [1.0.1] - 2026-12-26
 
 ### Fixed
@@ -53,11 +59,12 @@ First public release, with a Setup installer. Compared with WinPlay 0.1.1:
 ### Changed
 - **The app is now one panel above the tray.** There is no main window. Click the tray icon or
   press **Ctrl+Alt+A** to open it. Devices, PIN pairing, settings, logs and About all live in the
-  panel. It follows light and dark mode and closes with X, Esc or a click elsewhere.
+  panel. It follows light and dark mode and closes with X or Esc on the main page, or a click elsewhere.
 - **New icons.** A line-drawn two-screens tray icon that follows the taskbar colour and **turns
   blue while you cast**.
-- **Very light when idle:** about 23 MB of memory and close to 0% CPU while it waits in the tray.
-  Nothing runs on a timer while the panel is closed and nothing is casting.
+- **Very light when idle:** about 23 to 29 MB of memory in use and close to 0% CPU while it waits in the
+  tray. After you play sound on a HomePod or another speaker that shares a clock, that clock keeps
+  running until you quit.
 - Rebuilt on WPF and .NET 8 instead of WinUI 3 and the Windows App SDK, which made the program
   much smaller and lighter (measured).
 - Start with Windows follows your choice in Setup. A copy not installed with Setup turns it on at

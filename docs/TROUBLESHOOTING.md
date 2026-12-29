@@ -129,10 +129,10 @@ Find the last `[mirror]` line before the error:
 |---|---|
 | `does not advertise AirPlay screen mirroring support` | The device cannot mirror (see above). |
 | `has no IPv4 address yet`, or the row says "Device not ready yet — try again" | The app has not found the device's address yet. Wait a moment or click refresh. |
-| stuck at `connecting to ...:7000`, then "Couldn't reach the device" | The network or the firewall, or the TV is asleep. Wake the TV and check that AirPlay is on. The app waits up to 25 s. |
+| stuck at `connecting to ...:7000`, then "Couldn't reach the device" or "Cancelled" | The network or the firewall, or the TV is asleep. Wake the TV and check that AirPlay is on. The app gives up after 25 s. |
 | `pair-verify (stored credentials)`, then a failure | The saved pairing is out of date: Forget the TV and pair again. |
 | `receiver has no FairPlay (404) - using pair-verify keys only` | **Normal** for many TVs with AirPlay built in. Not an error. |
-| `SETUP ...` with 400 | The device did not accept the stream setup. The full request and answer are in the log at Trace level (`[rtsp]`). Please report it. |
+| `SETUP ...` with 400 | The device did not accept the stream setup. The device's answer is in the log as a `[mirror]` warning. The request itself is never logged in full, because it can carry keys. Please report it. |
 | `MF_E_INVALIDMEDIATYPE` or encoder errors at the start | The video encoder did not accept the size or format. Try 30 fps. If no hardware encoder works, the app uses Windows' software encoder (`hardware encoder unavailable (...); using software`). |
 
 ### The picture on the TV freezes
@@ -181,7 +181,7 @@ check the encoder name (software encoding is slower) and try 30 fps.
 ### The picture is blurry, or the bitrate keeps changing
 In Auto and Ultra the bitrate goes up and down with your Wi-Fi; filter the Logs page by the
 `bitrate` category to see why. Right after the start the picture can be a little soft while the
-rate climbs (about 35 s to the top). For a steady rate, pick High, Balanced or Data saver. The
+rate climbs (about 20 s to the top in Auto, about 35 s with Ultra on). For a steady rate, pick High, Balanced or Data saver. The
 picture size never changes during a cast, and is never bigger than the size the TV reports (often
 1920×1080).
 
@@ -206,7 +206,8 @@ picture size never changes during a cast, and is never bigger than the size the 
 The app mutes your PC while its sound plays on AirPlay, and unmutes the same device when the last
 stream stops, when you quit, and when you sign out. If the app was ended (Task Manager, a crash)
 while casting, it could not unmute: click the speaker icon on the taskbar, unmute, and set the
-volume again. The log shows `muted local output "<device>"` without a matching `unmuted ...`.
+volume again. The log shows `laptop volume controls AirPlay: "<device>" muted` without a later
+`laptop volume released` (or, with that setting off, `muted local output` without `unmuted`).
 
 With **Laptop volume controls AirPlay** on, your PC is muted for the whole cast and gets its own
 volume and mute state back when you stop (`[audio] laptop volume released: "<device>" back to N%`).

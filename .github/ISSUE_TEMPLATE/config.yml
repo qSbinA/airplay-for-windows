@@ -3,6 +3,6 @@ contact_links:
   - name: Troubleshooting guide
     url: https://github.com/qSbinA/airplay-for-windows/blob/main/docs/TROUBLESHOOTING.md
     about: Many problems have a quick fix here. Please check it before you open an issue.
-  - name: Report a security problem privately
-    url: https://github.com/qSbinA/airplay-for-windows/security/advisories/new
-    about: Please do not open a public issue for a vulnerability.
+  - name: Report a security problem
+    url: https://github.com/qSbinA/airplay-for-windows/blob/main/SECURITY.md
+    about: Please keep the details out of public issues. This page says how to report it.
