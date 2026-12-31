@@ -43,10 +43,37 @@ public sealed class PairedDeviceViewModel : ObservableObject
     }
 }
 
+/// <summary>One segment of "Display to mirror" on the Settings page.</summary>
+public sealed class DisplayChoiceViewModel : ObservableObject
+{
+    private readonly Action<string?> _choose;
+    private bool _isSelected;
+
+    public DisplayChoiceViewModel(DisplayInfo display, Action<string?> choose)
+    {
+        Id = display.Id;
+        IsMain = display.IsPrimary;
+        Name = display.Name;
+        Detail = $"{(IsMain ? "Main · " : "")}{display.Width} × {display.Height}";
+        _choose = choose;
+    }
+
+    public string Id { get; }
+    public bool IsMain { get; }
+    public string Name { get; }
+    public string Detail { get; }
+    public string AccessibleName => $"{Name}, {Detail}";
+
+    /// <summary>The main display is saved as null, so the choice follows Windows' main display.</summary>
+    public bool IsSelected { get => _isSelected; set { if (value) _choose(IsMain ? null : Id); } }
+
+    internal void UpdateSelection(bool selected) => SetProperty(ref _isSelected, selected, nameof(IsSelected));
+}
+
 /// <summary>
 /// Backs the Settings page. Every property reads <see cref="SettingsStore.Current"/> and writes
 /// through <see cref="SettingsStore.Update"/>; the app applies the change live (hotkey, theme,
-/// logging, audio, quality, Ultra) or at the next mirroring start (fps, sound). Created with the page
+/// logging, audio, quality, Ultra) or at the next mirroring start (fps, display, sound). Created with the page
 /// and disposed when the panel hides.
 /// </summary>
 public sealed class SettingsViewModel : ObservableObject, IDisposable
@@ -156,6 +183,45 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
             : "adapts to your Wi-Fi and TV, up to 25 Mbps",
     } + " · applies at once";
 
+    /// <summary>The connected displays, the main one first (read on every visit to the page).</summary>
+    public ObservableCollection<DisplayChoiceViewModel> Displays { get; } = [];
+
+    /// <summary>The row is only useful with a second display, or to explain that the chosen one is gone.</summary>
+    public bool ShowDisplayChoice => Displays.Count > 1 || IsChosenDisplayMissing;
+
+    private bool IsChosenDisplayMissing => _s.MirrorDisplayId is { } id && Displays.Count > 0
+        && !Displays.Any(d => DisplayList.SameId(d.Id, id));
+
+    public string DisplayDescription => IsChosenDisplayMissing
+        ? "The display you chose isn't connected, so the main display is mirrored."
+        : "The TV shows this display. Applies the next time you start mirroring.";
+
+    /// <summary>Lists the displays off the UI thread, then shows them.</summary>
+    public async void RefreshDisplays()
+    {
+        var found = await Task.Run(DisplayList.GetAll);
+        if (_disposed) return;
+        Displays.Clear();
+        foreach (var d in found) Displays.Add(new DisplayChoiceViewModel(d, ChooseDisplay));
+        UpdateDisplaySelection();
+        OnPropertyChanged(nameof(ShowDisplayChoice));
+        OnPropertyChanged(nameof(DisplayDescription));
+    }
+
+    private void UpdateDisplaySelection()
+    {
+        bool main = _s.MirrorDisplayId is null || IsChosenDisplayMissing;
+        foreach (var d in Displays) d.UpdateSelection(main ? d.IsMain : DisplayList.SameId(d.Id, _s.MirrorDisplayId));
+    }
+
+    private void ChooseDisplay(string? id)
+    {
+        if (DisplayList.SameId(_s.MirrorDisplayId, id)) return;
+        _hdrCheckText = null; // the last HDR check was for the other display
+        Change(s => s.ChooseDisplay(id), true,
+            $"display to mirror: {(id is null ? "main display" : Displays.FirstOrDefault(d => DisplayList.SameId(d.Id, id))?.Name ?? "other")}");
+    }
+
     public bool MirrorIncludesAudio
     {
         get => _s.MirrorIncludesAudio;
@@ -205,9 +271,10 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
         IsCheckingHdr = true;
         HdrCheckText = "Checking the display…";
         bool mirroring = Main.IsMirroring;
+        string? displayId = _s.MirrorDisplayId;
         try
         {
-            var r = await Task.Run(() => DisplayColorCheck.Run(probeCapture: !mirroring));
+            var r = await Task.Run(() => DisplayColorCheck.Run(probeCapture: !mirroring, displayId));
             var saved = await Task.Run(() => Services.HdrMatchCommand.Store(r, mode: null));
             Log.Info("settings", $"HDR match check: HDR {(r.Hdr ? "on" : "off")} ({r.ColorSpace}), SDR white "
                 + $"{(r.SdrWhiteNits is { } n ? $"{n:0} nits" : "unknown")}, FP16 capture "
@@ -388,6 +455,7 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
         }
         if (_disposed) return;
         _s = s;
+        UpdateDisplaySelection();
         // Every bound property derives from the settings: refresh all of them at once.
         OnPropertyChanged(string.Empty);
     }

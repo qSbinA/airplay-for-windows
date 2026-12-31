@@ -6,6 +6,8 @@
 //   mode "kf"    : RequestKeyframe() after 3.3 s, run 5 s more (keyframe spacing / forced-keyframe latency)
 //   mode "br"    : 25 Mbps for 12 s, SetTargetBitrate(8) live, 12 s more; PASS if the 16-24 s average
 //                  is < 60% of the 4-12 s average. Shows a noise window; never switches the display mode.
+//   mode "displays": captures every connected display for 4 s each at its own size; PASS if each one
+//                  gives frames of the right size. Never switches the display mode.
 //   mode "brstill": as br without the noise window; reports the still-desktop rate, no verdict
 using System.Diagnostics;
 using Vortice.Direct3D;
@@ -25,6 +27,7 @@ static class P
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         string outFile = args.Length > 0 ? args[0] : "freezetest.txt"; Out = outFile;
         if (args.Length > 1 && (args[1] == "br" || args[1] == "brstill")) { BitrateTest(args[1] == "br"); return; }
+        if (args.Length > 1 && args[1] == "displays") { DisplaysTest(); return; }
         var src = new ScreenMirrorSource(60);
         src.Configure(1920, 1080);
         long frames = 0;
@@ -55,6 +58,31 @@ static class P
         W("--- back to desktop ---");
         sampler.Join();
         src.DisposeAsync().AsTask().Wait();
+        W("done");
+    }
+
+    // Mode "displays": the display choice. No receiver size is configured, so the encode size must be
+    // the size of the display that was asked for (rounded down to even).
+    static void DisplaysTest()
+    {
+        var displays = DisplayList.GetAll();
+        bool pass = displays.Count > 0;
+        foreach (var d in displays)
+        {
+            W($"--- {d.Name} {d.Width}x{d.Height}{(d.IsPrimary ? " (main)" : "")} ---");
+            var src = new ScreenMirrorSource(60, displayId: d.Id);
+            long frames = 0;
+            src.FrameEncoded += (_, _) => Interlocked.Increment(ref frames);
+            src.Diagnostic += m => W("diag: " + m);
+            src.StartAsync(CancellationToken.None);
+            Thread.Sleep(4000);
+            src.DisposeAsync().AsTask().Wait();
+            long n = Interlocked.Read(ref frames);
+            bool ok = n >= 120 && src.Width == (d.Width & ~1) && src.Height == (d.Height & ~1);
+            pass &= ok;
+            W($"{(ok ? "ok" : "FAILED")}: {n} frames, encoded at {src.Width}x{src.Height}");
+        }
+        W($"{(pass ? "PASS" : "FAIL")}: {displays.Count} display(s)");
         W("done");
     }
 

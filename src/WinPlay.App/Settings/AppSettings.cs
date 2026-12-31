@@ -29,7 +29,7 @@ public sealed class AppSettings
     public bool HotkeyEnabled { get; set; } = true;
     public AppTheme Theme { get; set; } = AppTheme.System;
 
-    // ---- Screen mirroring (fps and sound: next mirroring session; quality and Ultra: at once) ----
+    // ---- Screen mirroring (fps, display and sound: next mirroring session; quality and Ultra: at once) ----
     /// <summary>30 or 60.</summary>
     public int MirrorFps { get; set; } = 60;
     public MirrorQuality MirrorQuality { get; set; } = MirrorQuality.Auto;
@@ -40,6 +40,8 @@ public sealed class AppSettings
     /// the next mirror to it starts there. Written when a mirror stops.
     /// </summary>
     public Dictionary<string, int> LastGoodMbps { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>The display to mirror (<see cref="DisplayInfo.Id"/>, next mirroring start); null = Windows' main display.</summary>
+    public string? MirrorDisplayId { get; set; }
     /// <summary>Send this PC's sound to the TV together with the picture.</summary>
     public bool MirrorIncludesAudio { get; set; } = true;
     /// <summary>
@@ -90,6 +92,14 @@ public sealed class AppSettings
     };
 
     public const int MaxLastGoodEntries = 32;
+
+    /// <summary>Picks the display to mirror (null = main) and drops the HDR check, which was for the other display.</summary>
+    public void ChooseDisplay(string? id)
+    {
+        MirrorDisplayId = id;
+        HdrCheckedAt = null;
+        HdrCheckSummary = null;
+    }
 
     public AppSettings Clone()
     {
@@ -188,6 +198,7 @@ public static class SettingsStore
         if (!Enum.IsDefined(s.Theme)) s.Theme = AppTheme.System;
         if (!Enum.IsDefined(s.MirrorQuality)) s.MirrorQuality = MirrorQuality.Auto;
         if (!Enum.IsDefined(s.HdrMatch)) s.HdrMatch = HdrMatchMode.Auto;
+        if (string.IsNullOrWhiteSpace(s.MirrorDisplayId) || s.MirrorDisplayId.Length > 512) s.MirrorDisplayId = null;
         if (s.HdrCheckSummary is { Length: > 400 }) s.HdrCheckSummary = s.HdrCheckSummary[..400];
         if (s.MirrorQuality == MirrorQuality.Ultra && !s.UltraEnabled) s.MirrorQuality = MirrorQuality.Auto;
         var good = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);

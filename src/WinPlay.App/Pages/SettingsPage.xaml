@@ -166,6 +166,40 @@
                 <TextBlock Style="{StaticResource Caption}" Text="SCREEN MIRRORING" />
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
+                        <StackPanel Visibility="{Binding ShowDisplayChoice, Converter={StaticResource BoolToVis}}">
+                            <Border Style="{StaticResource SettingsRow}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource BodyText}" Text="Display to mirror" Margin="0,0,0,8" />
+                                    <Border Style="{StaticResource SegmentedHost}">
+                                        <ItemsControl ItemsSource="{Binding Displays}" Focusable="False">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <UniformGrid Columns="2" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type vm:DisplayChoiceViewModel}">
+                                                    <RadioButton Style="{StaticResource SegmentedSmall}" GroupName="MirrorDisplay"
+                                                                 IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                                 ToolTip="{Binding Name}"
+                                                                 AutomationProperties.Name="{Binding AccessibleName, Mode=OneTime}">
+                                                        <StackPanel>
+                                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"
+                                                                       HorizontalAlignment="Center" />
+                                                            <TextBlock Text="{Binding Detail}" FontSize="10" FontWeight="Normal"
+                                                                       HorizontalAlignment="Center"
+                                                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                        </StackPanel>
+                                                    </RadioButton>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </Border>
+                                    <TextBlock Style="{StaticResource RowHint}" Margin="2,6,0,0" Text="{Binding DisplayDescription}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource RowDivider}" />
+                        </StackPanel>
                         <Border Style="{StaticResource SettingsRow}">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource BodyText}" Text="Frame rate" Margin="0,0,0,8" />
@@ -294,7 +328,7 @@
                     </StackPanel>
                 </Border>
                 <TextBlock Style="{StaticResource RowHint}" Margin="12,6,12,0"
-                           Text="Frame rate, sound and HDR colours apply the next time you start mirroring."
+                           Text="Display, frame rate, sound and HDR colours apply the next time you start mirroring."
                            Visibility="{Binding Main.IsMirroring, Converter={StaticResource BoolToVis}}" />
 
                 <!-- ============================================================ AUDIO -->

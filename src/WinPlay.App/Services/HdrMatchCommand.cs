@@ -36,7 +36,7 @@ public static class HdrMatchCommand
         try
         {
             SettingsStore.Load();
-            var r = DisplayColorCheck.Run();
+            var r = DisplayColorCheck.Run(displayId: SettingsStore.Current.MirrorDisplayId);
             var settings = Store(r, mode);
             int code = Classify(r);
             if (outFile is not null) WriteReport(outFile, r, settings, code);

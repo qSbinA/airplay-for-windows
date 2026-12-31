@@ -6,7 +6,7 @@ using WinPlay.Core.Mirror;
 namespace WinPlay.Capture;
 
 /// <summary>
-/// <see cref="IH264VideoSource"/> that mirrors the primary desktop: DXGI Desktop
+/// <see cref="IH264VideoSource"/> that mirrors one display (the main one by default): DXGI Desktop
 /// Duplication → GPU BGRA → NV12 (color-convert + scale) → Media Foundation H.264 →
 /// Annex-B access units. The encode resolution is negotiated from the receiver's
 /// advertised display size (never hardcoded), fit to the desktop aspect ratio. Runs the
@@ -23,6 +23,7 @@ public sealed class ScreenMirrorSource : IH264VideoSource
     private readonly int _bitrateOverride;
     private readonly Func<int, int, int>? _chooseStartBitrateMbps;
     private readonly HdrMatchMode _hdrMatch;
+    private readonly string? _displayId;
     private Thread? _thread;
 
     // Adaptive bitrate: requests from any thread, applied on the capture thread before the next frame.
@@ -55,9 +56,12 @@ public sealed class ScreenMirrorSource : IH264VideoSource
     /// negotiated (encodeWidth, encodeHeight); a result &gt; 0 is the start bitrate in Mbps and
     /// overrides <paramref name="bitrateMbps"/>. Null or a result &lt;= 0 keeps the old behaviour.</param>
     /// <param name="hdrMatch">The "Match HDR colours" setting (see <see cref="HdrMatchMode"/>).</param>
+    /// <param name="displayId">The display to mirror (<see cref="DisplayInfo.Id"/>); null, or one that is
+    /// not connected when mirroring starts, = the main display.</param>
     public ScreenMirrorSource(int fps = 60, int bitrateMbps = 0, Func<int, int, int>? chooseStartBitrateMbps = null,
-        HdrMatchMode hdrMatch = HdrMatchMode.Auto)
+        HdrMatchMode hdrMatch = HdrMatchMode.Auto, string? displayId = null)
     {
+        _displayId = displayId;
         _hdrMatch = hdrMatch;
         _fps = Math.Max(1, fps);
         _encodeFps = _fps;
@@ -141,7 +145,14 @@ public sealed class ScreenMirrorSource : IH264VideoSource
         IH264Encoder? encoder = null;
         try
         {
-            capture = new DesktopDuplicator(_hdrMatch);
+            // Decided once: if the chosen display goes away while mirroring, the TV keeps the last
+            // picture until it is back. Jumping to another display could show something private.
+            string? displayId = DisplayList.ConnectedOrMain(_displayId);
+            if (_displayId is not null)
+                Diag(displayId is null ? LogLevel.Warning : LogLevel.Info, CaptureCat, displayId is null
+                    ? "the chosen display is not connected - mirroring the main display"
+                    : "mirroring the display chosen in Settings");
+            capture = new DesktopDuplicator(_hdrMatch, displayId);
             int srcW = capture.Width, srcH = capture.Height;
             OnCaptured(capture);
 
@@ -224,7 +235,7 @@ public sealed class ScreenMirrorSource : IH264VideoSource
                 {
                     try
                     {
-                        capture = new DesktopDuplicator(_hdrMatch);
+                        capture = new DesktopDuplicator(_hdrMatch, displayId);
                         converter = new GpuColorConverter(capture.Device, capture.Width, capture.Height, Width, Height, _fps);
                         Interlocked.Increment(ref _captureRecoveries);
                         OnCaptured(capture);

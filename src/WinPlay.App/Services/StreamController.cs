@@ -834,7 +834,7 @@ public sealed class StreamController : IAsyncDisposable
             var adaptive = new AdaptiveBitrate(leader.DeviceId, leader.Name, new BitratePlanInput(0, 0, settings.MirrorFps,
                 AppSettings.ModeFor(settings.MirrorQuality), settings.UltraEnabled, receiver, link, lastGood));
             var source = new ScreenMirrorSource(settings.MirrorFps, bitrate, adaptive.ChooseStart,
-                hdrMatch: settings.HdrMatch); // logs its own diagnostics
+                hdrMatch: settings.HdrMatch, displayId: settings.MirrorDisplayId); // logs its own diagnostics
             var dest = new MirrorDestination(entry, session, source, DateTime.UtcNow, withAudio, adaptive);
 
             bool published;
