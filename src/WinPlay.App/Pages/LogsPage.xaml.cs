@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
 using Microsoft.Win32;
+using WinPlay.App.Localization;
 using WinPlay.App.Services;
 using WinPlay.App.Settings;
 using WinPlay.App.Shell;
@@ -199,7 +200,7 @@ public partial class LogsPage : UserControl, IDisposable
         if (rows.Count == 0 && selectedOnly) return;
         bool all = rows.Count == 0;
         if (all) rows = _vm.Visible.ToList();
-        if (rows.Count == 0) { ShowNotice("Nothing to copy"); return; }
+        if (rows.Count == 0) { ShowNotice(Loc.T("Nothing to copy")); return; }
         string text = LogsViewModel.FormatRows(rows);
         for (int attempt = 0; ; attempt++)
         {
@@ -217,18 +218,19 @@ public partial class LogsPage : UserControl, IDisposable
             catch (Exception ex)
             {
                 Log.Warn("ui", "could not copy log lines", ex);
-                ShowNotice("Couldn't copy: the clipboard is busy");
+                ShowNotice(Loc.T("Couldn't copy: the clipboard is busy"));
                 return;
             }
         }
-        ShowNotice($"Copied {rows.Count} {(rows.Count == 1 ? "line" : "lines")}{(all ? "" : " (selected)")}");
+        ShowNotice((rows.Count == 1 ? Loc.T("Copied 1 line") : Loc.F("Copied {0} lines", rows.Count))
+            + (all ? "" : " " + Loc.T("(selected)")));
     }
 
     private void Clear_Click(object sender, RoutedEventArgs e)
     {
         _vm.Clear();
         _follow = true;
-        ShowNotice("Cleared (log files are kept)");
+        ShowNotice(Loc.T("Cleared (log files are kept)"));
     }
 
     private void OpenFile_Click(object sender, RoutedEventArgs e)
@@ -237,18 +239,18 @@ public partial class LogsPage : UserControl, IDisposable
         // With saving off, an old airplay.log may still exist; do not pass it off as the live log.
         if (!Log.FileEnabled || path is null || !File.Exists(path))
         {
-            ShowNotice(Log.FileEnabled ? "No log file yet" : "Saving to file is off (Settings › Advanced)");
+            ShowNotice(Log.FileEnabled ? Loc.T("No log file yet") : Loc.T("Saving to file is off (Settings › Advanced)"));
             return;
         }
         Log.Flush();
-        Launch(new ProcessStartInfo(path) { UseShellExecute = true }, "log file");
+        Launch(new ProcessStartInfo(path) { UseShellExecute = true }, Loc.Key("log file"));
     }
 
     private void OpenFolder_Click(object sender, RoutedEventArgs e)
     {
         string dir = Log.Directory ?? SettingsStore.DataDirectory;
         try { Directory.CreateDirectory(dir); } catch (Exception) { }
-        Launch(new ProcessStartInfo("explorer.exe", $"\"{dir}\"") { UseShellExecute = true }, "log folder");
+        Launch(new ProcessStartInfo("explorer.exe", $"\"{dir}\"") { UseShellExecute = true }, Loc.Key("log folder"));
     }
 
     private void Launch(ProcessStartInfo info, string what)
@@ -257,7 +259,7 @@ public partial class LogsPage : UserControl, IDisposable
         catch (Exception ex)
         {
             Log.Warn("ui", $"could not open the {what}", ex);
-            ShowNotice($"Couldn't open the {what}");
+            ShowNotice(Loc.F("Couldn't open the {0}", Loc.T(what)));
         }
     }
 
@@ -266,12 +268,12 @@ public partial class LogsPage : UserControl, IDisposable
         if (_exporting) return;
         var dialog = new SaveFileDialog
         {
-            Title = "Export diagnostics",
+            Title = Loc.T("Export diagnostics"),
             FileName = DiagnosticsExport.DefaultFileName(DateTime.Now),
             InitialDirectory = DiagnosticsExport.DefaultDirectory,
             DefaultExt = ".zip",
             AddExtension = true,
-            Filter = "Zip archive (*.zip)|*.zip",
+            Filter = Loc.T("Zip archive") + " (*.zip)|*.zip",
             OverwritePrompt = true,
         };
 
@@ -285,19 +287,19 @@ public partial class LogsPage : UserControl, IDisposable
 
         _exporting = true;
         ExportButton.IsEnabled = false;
-        ShowNotice("Exporting…", sticky: true);
+        ShowNotice(Loc.T("Exporting…"), sticky: true);
         try
         {
             await DiagnosticsExport.ExportAsync(dialog.FileName, _main);
             DiagnosticsExport.Reveal(dialog.FileName);
-            if (!_disposed) ShowNotice("Diagnostics saved");
+            if (!_disposed) ShowNotice(Loc.T("Diagnostics saved"));
             // Explorer comes to the front with the file selected; the panel steps aside.
             panel?.HidePanel();
         }
         catch (Exception ex)
         {
             Log.Error("app", "diagnostics export failed", ex);
-            if (!_disposed) ShowNotice("Export failed: " + ex.Message);
+            if (!_disposed) ShowNotice(Loc.F("Export failed: {0}", ex.Message));
         }
         finally
         {

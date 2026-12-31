@@ -2,6 +2,7 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Windows.Threading;
+using WinPlay.App.Localization;
 using WinPlay.App.Settings;
 using WinPlay.App.Tray;
 using WinPlay.Capture;
@@ -30,23 +31,70 @@ public sealed class PairedDeviceViewModel : ObservableObject
     public string Name { get => _name; private set => SetProperty(ref _name, value); }
 
     /// <summary>Second line: the id when a name is known, otherwise "Not on the network right now".</summary>
-    public string Subtitle => _isKnown ? Id : "Not on the network right now";
+    public string Subtitle => _isKnown ? Id : Loc.T("Not on the network right now");
+
+    public string ForgetLabel => Loc.F("Forget {0}", Name);
+    public string ConfirmForgetLabel => Loc.F("Confirm forget {0}", Name);
 
     public bool IsConfirming { get => _isConfirming; set => SetProperty(ref _isConfirming, value); }
+
+    /// <summary>Shows every text again after the language changed.</summary>
+    internal void RefreshTexts() => OnPropertyChanged(string.Empty);
 
     internal void UpdateName(string? name)
     {
         Name = name ?? Id;
+        OnPropertyChanged(nameof(ForgetLabel));
+        OnPropertyChanged(nameof(ConfirmForgetLabel));
         if (_isKnown == name is not null) return;
         _isKnown = name is not null;
         OnPropertyChanged(nameof(Subtitle));
     }
 }
 
+/// <summary>One segment of "Language" on the Settings page; a null code follows Windows.</summary>
+public sealed class LanguageChoiceViewModel(string? code, Action<string?> choose) : ObservableObject
+{
+    public string? Code => code;
+    public string Name => code is null ? Loc.T("System") : Loc.NativeName(code);
+    public bool IsSelected { get => SettingsStore.Current.Language == code; set { if (value) choose(code); } }
+
+    internal void Refresh() => OnPropertyChanged(string.Empty);
+}
+
+/// <summary>One segment of "Display to mirror" on the Settings page.</summary>
+public sealed class DisplayChoiceViewModel : ObservableObject
+{
+    private readonly Action<string?> _choose;
+    private bool _isSelected;
+
+    public DisplayChoiceViewModel(DisplayInfo display, Action<string?> choose)
+    {
+        Id = display.Id;
+        IsMain = display.IsPrimary;
+        Name = Loc.DisplayName(display.Name);
+        LogName = display.Name;
+        Detail = $"{(IsMain ? Loc.T("Main") + " · " : "")}{display.Width} × {display.Height}";
+        _choose = choose;
+    }
+
+    public string Id { get; }
+    public bool IsMain { get; }
+    public string Name { get; }
+    public string Detail { get; }
+    internal string LogName { get; }
+    public string AccessibleName => $"{Name}, {Detail}";
+
+    /// <summary>The main display is saved as null, so the choice follows Windows' main display.</summary>
+    public bool IsSelected { get => _isSelected; set { if (value) _choose(IsMain ? null : Id); } }
+
+    internal void UpdateSelection(bool selected) => SetProperty(ref _isSelected, selected, nameof(IsSelected));
+}
+
 /// <summary>
 /// Backs the Settings page. Every property reads <see cref="SettingsStore.Current"/> and writes
 /// through <see cref="SettingsStore.Update"/>; the app applies the change live (hotkey, theme,
-/// logging, audio, quality, Ultra) or at the next mirroring start (fps, sound). Created with the page
+/// logging, audio, quality, Ultra) or at the next mirroring start (fps, display, sound). Created with the page
 /// and disposed when the panel hides.
 /// </summary>
 public sealed class SettingsViewModel : ObservableObject, IDisposable
@@ -64,6 +112,7 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
         _dispatcher = dispatcher;
         _s = SettingsStore.Current;
         _tray = App.Instance.Tray;
+        Languages = [new(null, SetLanguage), .. Loc.Available.Select(code => new LanguageChoiceViewModel(code, SetLanguage))];
 
         SettingsStore.Changed += OnSettingsChanged;
         Main.KnownDevicesChanged += OnKnownDevicesChanged;
@@ -86,9 +135,9 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
     {
         get
         {
-            if (!_s.HotkeyEnabled) return "Off";
-            if (_tray is null) return "Unavailable";
-            return _tray.HotkeyRegistered ? TrayIcon.HotkeyText : "In use by another app";
+            if (!_s.HotkeyEnabled) return Loc.T("Off");
+            if (_tray is null) return Loc.T("Unavailable");
+            return _tray.HotkeyRegistered ? TrayIcon.HotkeyText : Loc.T("In use by another app");
         }
     }
 
@@ -100,6 +149,12 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
     public bool IsThemeDark { get => _s.Theme == AppTheme.Dark; set { if (value) SetTheme(AppTheme.Dark); } }
 
     private void SetTheme(AppTheme theme) => Change(s => s.Theme = theme, _s.Theme != theme, $"appearance {theme}");
+
+    /// <summary>"System", then every language in the app under its own name.</summary>
+    public IReadOnlyList<LanguageChoiceViewModel> Languages { get; }
+
+    private void SetLanguage(string? code) =>
+        Change(s => s.Language = code, _s.Language != code, $"language {code ?? "follows Windows"}");
 
     // ------------------------------------------------------------ screen mirroring
 
@@ -127,7 +182,7 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
     }
 
     private void SetQuality(MirrorQuality q) =>
-        Change(s => s.MirrorQuality = q, _s.MirrorQuality != q, $"mirroring quality {QualityLabel(q)}");
+        Change(s => s.MirrorQuality = q, _s.MirrorQuality != q, $"mirroring quality {QualityName(q)}{RateSuffix(q)}");
 
     public string HighMbps => MbpsText(MirrorQuality.High);
     public string BalancedMbps => MbpsText(MirrorQuality.Balanced);
@@ -135,26 +190,67 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
 
     private static string MbpsText(MirrorQuality q) => $"{AppSettings.BitrateFor(q)} Mbps";
 
-    private static string QualityLabel(MirrorQuality q) => q switch
+    private static string QualityName(MirrorQuality q) => q switch
     {
-        MirrorQuality.High => $"High · {MbpsText(q)}",
-        MirrorQuality.Balanced => $"Balanced · {MbpsText(q)}",
-        MirrorQuality.DataSaver => $"Data saver · {MbpsText(q)}",
+        MirrorQuality.High => Loc.Key("High"),
+        MirrorQuality.Balanced => Loc.Key("Balanced"),
+        MirrorQuality.DataSaver => Loc.Key("Data saver"),
         MirrorQuality.Ultra => "Ultra",
-        _ => "Auto",
+        _ => Loc.Key("Auto"),
     };
 
+    private static string RateSuffix(MirrorQuality q) => AppSettings.BitrateFor(q) > 0 ? " · " + MbpsText(q) : "";
+
     /// <summary>Line under the quality control, e.g. "High · 25 Mbps — sharpest picture, needs strong Wi-Fi".</summary>
-    public string QualityDescription => QualityLabel(_s.MirrorQuality) + " — " + _s.MirrorQuality switch
+    public string QualityDescription => Loc.T(QualityName(_s.MirrorQuality)) + RateSuffix(_s.MirrorQuality) + " — " + _s.MirrorQuality switch
     {
-        MirrorQuality.High => "sharpest picture, needs strong Wi-Fi",
-        MirrorQuality.Balanced => "good picture on most networks",
-        MirrorQuality.DataSaver => "softer picture, steadiest on weak Wi-Fi",
-        MirrorQuality.Ultra => "adaptive, 25 Mbps up to what the TV and Wi-Fi allow",
+        MirrorQuality.High => Loc.T("sharpest picture, needs strong Wi-Fi"),
+        MirrorQuality.Balanced => Loc.T("good picture on most networks"),
+        MirrorQuality.DataSaver => Loc.T("softer picture, steadiest on weak Wi-Fi"),
+        MirrorQuality.Ultra => Loc.T("adaptive, 25 Mbps up to what the TV and Wi-Fi allow"),
         _ => _s.UltraEnabled
-            ? "adapts to your Wi-Fi and TV, up to the TV's limit"
-            : "adapts to your Wi-Fi and TV, up to 25 Mbps",
-    } + " · applies at once";
+            ? Loc.T("adapts to your Wi-Fi and TV, up to the TV's limit")
+            : Loc.T("adapts to your Wi-Fi and TV, up to 25 Mbps"),
+    } + " · " + Loc.T("applies at once");
+
+    /// <summary>The connected displays, the main one first (read on every visit to the page).</summary>
+    public ObservableCollection<DisplayChoiceViewModel> Displays { get; } = [];
+
+    /// <summary>The row is only useful with a second display, or to explain that the chosen one is gone.</summary>
+    public bool ShowDisplayChoice => Displays.Count > 1 || IsChosenDisplayMissing;
+
+    private bool IsChosenDisplayMissing => _s.MirrorDisplayId is { } id && Displays.Count > 0
+        && !Displays.Any(d => DisplayList.SameId(d.Id, id));
+
+    public string DisplayDescription => IsChosenDisplayMissing
+        ? Loc.T("The display you chose isn't connected, so the main display is mirrored.")
+        : Loc.T("The TV shows this display. Applies the next time you start mirroring.");
+
+    /// <summary>Lists the displays off the UI thread, then shows them.</summary>
+    public async void RefreshDisplays()
+    {
+        var found = await Task.Run(DisplayList.GetAll);
+        if (_disposed) return;
+        Displays.Clear();
+        foreach (var d in found) Displays.Add(new DisplayChoiceViewModel(d, ChooseDisplay));
+        UpdateDisplaySelection();
+        OnPropertyChanged(nameof(ShowDisplayChoice));
+        OnPropertyChanged(nameof(DisplayDescription));
+    }
+
+    private void UpdateDisplaySelection()
+    {
+        bool main = _s.MirrorDisplayId is null || IsChosenDisplayMissing;
+        foreach (var d in Displays) d.UpdateSelection(main ? d.IsMain : DisplayList.SameId(d.Id, _s.MirrorDisplayId));
+    }
+
+    private void ChooseDisplay(string? id)
+    {
+        if (DisplayList.SameId(_s.MirrorDisplayId, id)) return;
+        _hdrCheckText = null; // the last HDR check was for the other display
+        Change(s => s.ChooseDisplay(id), true,
+            $"display to mirror: {(id is null ? "main display" : Displays.FirstOrDefault(d => DisplayList.SameId(d.Id, id))?.LogName ?? "other")}");
+    }
 
     public bool MirrorIncludesAudio
     {
@@ -172,9 +268,9 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
 
     public string HdrMatchDescription => _s.HdrMatch switch
     {
-        HdrMatchMode.On => "Always captures in HDR and maps it for the TV, even if this display doesn't report HDR.",
-        HdrMatchMode.Off => "Standard capture, no HDR request. With Windows HDR on, the TV may look washed out (some PCs still match).",
-        _ => "When Windows HDR is on, the TV gets the colours and contrast you see (recommended).",
+        HdrMatchMode.On => Loc.T("Always captures in HDR and maps it for the TV, even if this display doesn't report HDR."),
+        HdrMatchMode.Off => Loc.T("Standard capture, no HDR request. With Windows HDR on, the TV may look washed out (some PCs still match)."),
+        _ => Loc.T("When Windows HDR is on, the TV gets the colours and contrast you see (recommended)."),
     };
 
     private string? _hdrCheckText;
@@ -183,7 +279,7 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
     /// <summary>Last "Run HDR match" result (this visit, or the one saved in settings).</summary>
     public string? HdrCheckText
     {
-        get => _hdrCheckText ?? StoredHdrCheck();
+        get => _hdrCheckText is { } text ? Services.HdrMatchCommand.Localize(text) : StoredHdrCheck();
         private set { if (SetProperty(ref _hdrCheckText, value)) OnPropertyChanged(nameof(HasHdrCheckText)); }
     }
 
@@ -192,7 +288,7 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
     public bool IsCheckingHdr { get => _isCheckingHdr; private set => SetProperty(ref _isCheckingHdr, value); }
 
     private string? StoredHdrCheck() => _s.HdrCheckSummary is { } t && _s.HdrCheckedAt is { } at
-        ? $"Last check {at:d MMM}: {t}"
+        ? Loc.F("Last check {0}: {1}", at.ToString("d MMM"), Services.HdrMatchCommand.Localize(t))
         : null;
 
     /// <summary>
@@ -203,11 +299,12 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
     {
         if (IsCheckingHdr) return;
         IsCheckingHdr = true;
-        HdrCheckText = "Checking the display…";
+        HdrCheckText = Loc.Key("Checking the display…");
         bool mirroring = Main.IsMirroring;
+        string? displayId = _s.MirrorDisplayId;
         try
         {
-            var r = await Task.Run(() => DisplayColorCheck.Run(probeCapture: !mirroring));
+            var r = await Task.Run(() => DisplayColorCheck.Run(probeCapture: !mirroring, displayId));
             var saved = await Task.Run(() => Services.HdrMatchCommand.Store(r, mode: null));
             Log.Info("settings", $"HDR match check: HDR {(r.Hdr ? "on" : "off")} ({r.ColorSpace}), SDR white "
                 + $"{(r.SdrWhiteNits is { } n ? $"{n:0} nits" : "unknown")}, FP16 capture "
@@ -232,8 +329,8 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
     public bool CanChooseMute => !_s.LaptopVolumeControlsAirPlay;
 
     public string MuteHint => _s.LaptopVolumeControlsAirPlay
-        ? "Always on while the laptop volume controls AirPlay."
-        : "Avoids hearing the sound twice.";
+        ? Loc.T("Always on while the laptop volume controls AirPlay.")
+        : Loc.T("Avoids hearing the sound twice.");
 
     public bool MuteThisPcWhileCasting
     {
@@ -319,11 +416,11 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
 
     public string LogLevelDescription => _s.LogLevel switch
     {
-        CoreLogLevel.Error => "Only failures are recorded.",
-        CoreLogLevel.Warning => "Failures and recoverable problems.",
-        CoreLogLevel.Info => "Connections, pairing and stream stages (recommended).",
-        CoreLogLevel.Debug => "More detail for troubleshooting.",
-        CoreLogLevel.Trace => "Everything, including every RTSP request. Slower, larger logs.",
+        CoreLogLevel.Error => Loc.T("Only failures are recorded."),
+        CoreLogLevel.Warning => Loc.T("Failures and recoverable problems."),
+        CoreLogLevel.Info => Loc.T("Connections, pairing and stream stages (recommended)."),
+        CoreLogLevel.Debug => Loc.T("More detail for troubleshooting."),
+        CoreLogLevel.Trace => Loc.T("Everything, including every RTSP request. Slower, larger logs."),
         _ => "",
     };
 
@@ -340,7 +437,7 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
 
     private void SetLogSize(int mb) => Change(s => s.MaxLogFileMB = mb, _s.MaxLogFileMB != mb, $"log file size {mb} MB");
 
-    public string LogSizeDescription => $"Up to {_s.MaxLogFileMB * 5} MB on disk (5 files of {_s.MaxLogFileMB} MB).";
+    public string LogSizeDescription => Loc.F("Up to {0} MB on disk (5 files of {1} MB).", _s.MaxLogFileMB * 5, _s.MaxLogFileMB);
 
     /// <summary>Opens Explorer at the log folder (the data folder when file logging has not started yet).</summary>
     public void OpenLogFolder()
@@ -387,7 +484,15 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
             return;
         }
         if (_disposed) return;
+        bool newLanguage = _s.Language != s.Language;
         _s = s;
+        foreach (var l in Languages) l.Refresh();
+        if (newLanguage)
+        {
+            foreach (var d in PairedDevices) d.RefreshTexts();
+            RefreshDisplays(); // its names and sizes carry text
+        }
+        UpdateDisplaySelection();
         // Every bound property derives from the settings: refresh all of them at once.
         OnPropertyChanged(string.Empty);
     }

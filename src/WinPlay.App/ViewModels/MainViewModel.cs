@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 using System.Collections.ObjectModel;
 using System.Net.Sockets;
+using WinPlay.App.Localization;
 using WinPlay.Core.Audio;
 using System.Windows.Threading;
 using WinPlay.App.Services;
 using WinPlay.App.Settings;
 using WinPlay.App.Shell;
+using WinPlay.Capture;
 using WinPlay.Core.Diagnostics;
 using WinPlay.Core.Discovery;
 using WinPlay.Core.Hap;
@@ -25,7 +27,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
     private readonly NowPlayingService _nowPlaying;
     private readonly StatsSampler _sampler;
     private readonly Dispatcher _dispatcher;
-    private string _status = "Looking for AirPlay devices…";
+    private string _status = Loc.T("Looking for AirPlay devices…");
     private int _deviceCount;
     private bool _isStreaming;
     private bool _isMirroring;
@@ -55,7 +57,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
             // row keeps its mirroring status.
             if (ex is MirrorOwnsDeviceException && row?.IsMirrorChecked == true) row.SetAudioCheckedSilently(false);
             else row?.OnStreamEnded(kind == StreamKind.Mirror,
-                kind == StreamKind.Mirror ? "Mirroring ended by the device" : FriendlyError(ex));
+                kind == StreamKind.Mirror ? Loc.Key("Mirroring ended by the device") : FriendlyError(ex));
             RefreshStatus();
         });
 
@@ -101,7 +103,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
 
     public void RefreshDevices()
     {
-        Status = "Refreshing discovery…";
+        Status = Loc.T("Refreshing discovery…");
         Log.Debug("ui", "refresh requested");
         _browser.Refresh();
         // A refresh that finds nothing new raises no snapshot; put the normal status back anyway,
@@ -167,7 +169,49 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         {
             if (!SetProperty(ref _panelVisible, value)) return;
             UpdateSampler();
+            if (value) RefreshDisplays();
         }
+    }
+
+    // ------------------------------------------------------------ display to mirror
+
+    private IReadOnlyList<DisplayInfo> _displays = [];
+
+    /// <summary>Reads the connected displays off the UI thread (each time the panel opens) and updates the rows.</summary>
+    private async void RefreshDisplays()
+    {
+        _displays = await Task.Run(DisplayList.GetAll);
+        UpdateNextDisplay();
+    }
+
+    private void UpdateNextDisplay()
+    {
+        string? text = NextDisplayText();
+        foreach (var row in Rows) row.SetNextDisplay(text);
+    }
+
+    /// <summary>The display the next mirror shows, or null when there is only one to show.</summary>
+    private string? NextDisplayText()
+    {
+        if (_displays.Count < 2) return null;
+        var d = _displays[NextDisplayIndex()];
+        return $"{Loc.DisplayName(d.Name)} · {d.Width} × {d.Height}";
+    }
+
+    /// <summary>Position of the chosen display; the main one (0) when it is chosen or the chosen one is missing.</summary>
+    private int NextDisplayIndex()
+    {
+        string? id = SettingsStore.Current.MirrorDisplayId;
+        return Math.Max(0, _displays.ToList().FindIndex(d => DisplayList.SameId(d.Id, id)));
+    }
+
+    /// <summary>Quick choice on the panel: the next mirror shows the following display (same setting as on the Settings page).</summary>
+    public void SwitchDisplay()
+    {
+        if (_displays.Count < 2) return;
+        var d = _displays[(NextDisplayIndex() + 1) % _displays.Count];
+        Log.Info("settings", $"display to mirror: {(d.IsPrimary ? "main display" : d.Name)}");
+        SettingsStore.Update(s => s.ChooseDisplay(d.IsPrimary ? null : d.Id));
     }
 
     // ------------------------------------------------------------ live stats
@@ -270,9 +314,18 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
     public void ApplySettings(AppSettings settings)
     {
         _streams.ApplySettings(settings);
+        UpdateNextDisplay();
         foreach (var row in Rows)
             if (!row.IsPlayingSound) row.SetVolumeSilently(settings.DefaultVolumePercent);
         UpdateNowPlaying();
+    }
+
+    /// <summary>Shows every text again after the language changed (called by the app).</summary>
+    public void RefreshTexts()
+    {
+        RefreshStatus();
+        UpdateNextDisplay();
+        foreach (var row in Rows) row.RefreshTexts();
     }
 
     private void UpdateNowPlaying()
@@ -296,7 +349,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         {
             if (on)
             {
-                row.SetStatus("Connecting…");
+                row.SetStatus(Loc.Key("Connecting…"));
                 await _streams.StartAudioAsync(row.Entry, StartVolumeDb(row), CancellationToken.None);
                 bool silent = _streams.IsSendingSilence(row.Key);
                 double? linked = _streams.IsVolumeLinked ? _streams.LinkedVolumePercent : null;
@@ -311,7 +364,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
             else
             {
                 await _streams.StopAudioAsync(row.Key);
-                Post(() => { if (Current()) row.SetStatus(row.IsMirrorChecked ? "Mirroring your screen" : null); RefreshStatus(); });
+                Post(() => { if (Current()) row.SetStatus(row.IsMirrorChecked ? Loc.Key("Mirroring your screen") : null); RefreshStatus(); });
             }
         }
         catch (Exception ex)
@@ -334,7 +387,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         {
             if (on)
             {
-                row.SetStatus("Starting mirroring…");
+                row.SetStatus(Loc.Key("Starting mirroring…"));
                 // The controller closes audio-only to this receiver (one sender per TV); the
                 // mirror carries the sound. Clear the audio pill and void its pending completion.
                 if (row.IsAudioChecked)
@@ -352,7 +405,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
                     {
                         row.MirrorHasSound = withSound;
                         if (linked is { } p) row.SetVolumeSilently(p);
-                        row.SetStatus(silent ? "Mirroring · no sound output on this PC" : "Mirroring your screen");
+                        row.SetStatus(silent ? Loc.Key("Mirroring · no sound output on this PC") : Loc.Key("Mirroring your screen"));
                     }
                     RefreshStatus();
                 });
@@ -360,7 +413,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
             else
             {
                 await _streams.StopMirrorAsync(row.Key); // also cancels a start still connecting
-                Post(() => { if (Current()) row.SetStatus(row.IsAudioChecked ? "Streaming system audio" : null); RefreshStatus(); });
+                Post(() => { if (Current()) row.SetStatus(row.IsAudioChecked ? Loc.Key("Streaming system audio") : null); RefreshStatus(); });
             }
         }
         catch (Exception ex)
@@ -402,20 +455,20 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
     }
 
     /// <summary>Windows has no playback device, so there is nothing to send (see SystemAudioMover).</summary>
-    private const string NoSoundOutput = "No sound output on this PC";
+    private static readonly string NoSoundOutput = Loc.Key("No sound output on this PC");
 
     private static string FriendlyError(Exception ex) => ex switch
     {
-        OperationCanceledException => "Cancelled",
-        MirrorOwnsDeviceException => "Sound plays through mirroring",
-        TimeoutException => "Couldn't reach the device",
-        SocketException => "Couldn't reach the device",
-        PairingRequiredException => "Pairing needed — try again",
+        OperationCanceledException => Loc.Key("Cancelled"),
+        MirrorOwnsDeviceException => Loc.Key("Sound plays through mirroring"),
+        TimeoutException => Loc.Key("Couldn't reach the device"),
+        SocketException => Loc.Key("Couldn't reach the device"),
+        PairingRequiredException => Loc.Key("Pairing needed — try again"),
         AggregateException agg when agg.InnerExceptions.Count == 1 => FriendlyError(agg.InnerExceptions[0]),
-        _ when ex.Message.Contains("no member", StringComparison.OrdinalIgnoreCase) => "Device not ready yet — try again",
-        _ when ex.Message.Contains("IPv4", StringComparison.OrdinalIgnoreCase) => "Device not ready yet — try again",
+        _ when ex.Message.Contains("no member", StringComparison.OrdinalIgnoreCase) => Loc.Key("Device not ready yet — try again"),
+        _ when ex.Message.Contains("IPv4", StringComparison.OrdinalIgnoreCase) => Loc.Key("Device not ready yet — try again"),
         _ when ex.Message.Contains("mirroring", StringComparison.OrdinalIgnoreCase) => ex.Message,
-        _ => "Couldn't connect — try again",
+        _ => Loc.Key("Couldn't connect — try again"),
     };
 
     // ------------------------------------------------------------ discovery
@@ -456,6 +509,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         }
         if (devices.Count != before) Log.Debug("discovery", $"{devices.Count} device(s), {entries.Count} destination(s)");
         _deviceCount = devices.Count;
+        UpdateNextDisplay(); // new rows
         RefreshStatus(); // also removes the rows of lost devices
         OnPropertyChanged(nameof(HasNoDevices));
         OnPropertyChanged(nameof(HasDevices));
@@ -490,9 +544,9 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         RemoveLostRows();
         int active = _streams.ActiveCount;
         Status = active > 0
-            ? $"Streaming to {active} destination{(active == 1 ? "" : "s")}"
-            : Rows.Count == 0 ? "Looking for AirPlay devices…"
-            : $"{Rows.Count} destination{(Rows.Count == 1 ? "" : "s")} available";
+            ? (active == 1 ? Loc.T("Streaming to 1 destination") : Loc.F("Streaming to {0} destinations", active))
+            : Rows.Count == 0 ? Loc.T("Looking for AirPlay devices…")
+            : Rows.Count == 1 ? Loc.T("1 destination available") : Loc.F("{0} destinations available", Rows.Count);
 
         bool streaming = active > 0;
         bool mirroring = _streams.MirrorCount > 0;

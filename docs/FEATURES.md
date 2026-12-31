@@ -131,7 +131,7 @@ Trace for more detail.
 
 ### Mirror Screen
 - **What:** on receivers that advertise AirPlay screen support (Apple TV, Macs, AirPlay 2
-  TVs, never HomePods), the "Mirror Screen" pill mirrors the primary display. The badge turns
+  TVs, never HomePods), the "Mirror Screen" pill mirrors the primary display, or the one chosen in Settings. The badge turns
   blue, the subtitle reads "Mirroring your screen", and a live line shows
   "<width>×<height> · <fps> fps · <Mbps> Mbps" (plus " · Ultra" while the adaptive bitrate runs in the Ultra range: Ultra mode, or a target above 25 Mbps; the measured Mbps can be lower on a still screen) while the panel is open. Click again to stop.
   Clicking while it is still connecting cancels the start.
@@ -242,6 +242,7 @@ Default `settings.json`:
   "MirrorQuality": "Auto",
   "UltraEnabled": false,
   "LastGoodMbps": {},
+  "MirrorDisplayId": null,
   "MirrorIncludesAudio": true,
   "HdrMatch": "Auto",
   "HdrCheckedAt": null,
@@ -263,11 +264,13 @@ Default `settings.json`:
 | Start with Windows | Starts the app hidden in the tray at sign-in. Not in settings.json: the Run key is the truth. | Your Setup choice (on by default); a copy not installed by Setup turns it on at first run | `Services/StartupManager.cs` → `HKCU\…\Run`, value `WinPlay` = `"<exe>" --background`; `MainViewModel.StartWithWindows` | `reg query HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v WinPlay`. Log `[app] start with Windows on/off`. |
 | Keyboard shortcut | Ctrl+Alt+A opens and closes the panel. The status line shows "Ctrl+Alt+A", "Off", or "In use by another app" (orange). | On | `App.OnSettingsChanged` → `TrayIcon.SetHotkeyEnabled` (`RegisterHotKey`) | Toggle off: Ctrl+Alt+A does nothing; log `[tray] panel shortcut Ctrl+Alt+A turned off`. |
 | Appearance | System (follow Windows) / Light / Dark. Applies at once. | System | `App.OnSettingsChanged` → `ThemeManager.Apply` | Pick Dark with Windows in light mode: the panel turns dark at once; log `[ui] theme changed to dark (setting Dark)`. |
+| Language | System (follow Windows) / English / Türkçe. Applies at once. | System | `App.OnSettingsChanged` → `Loc.Apply` | Pick Türkçe: the panel and the tray menu turn Turkish at once; log lines stay English. |
 
-### SCREEN MIRRORING (frame rate, sound and HDR colours apply the next time mirroring starts; quality and Ultra apply at once)
+### SCREEN MIRRORING (display, frame rate, sound and HDR colours apply the next time mirroring starts; quality and Ultra apply at once)
 
 | Setting | What it does | Default | Applied where | How to verify |
 |---|---|---|---|---|
+| Display to mirror | Which display the TV shows. Listed only when more than one is connected, or when the chosen one is missing. Saved by the monitor's device path, which survives a restart and re-plugging; the main display is saved as `null` and follows Windows. Not connected at the start: the main display is mirrored. Disconnected while mirroring: the TV keeps the last picture until it is back. | Main display (`null`) | `AppSettings.MirrorDisplayId` → `StreamController.StartMirrorAsync` → `ScreenMirrorSource(displayId:)` → Capture `DisplayList.Open` | Pick the second display and mirror: `[capture] mirroring the display chosen in Settings`. `tools/FreezeTest` mode `displays` checks every display without a TV. |
 | Frame rate | 30 or 60 fps capture and encode. | 60 fps | `StreamController.StartMirrorAsync` → `new ScreenMirrorSource(settings.MirrorFps, …)` | Start mirroring: `[mirror] starting mirroring to TV (…) at 30 fps …` and `[encoder] capture … → encode … @ 30fps`. The stats card target shows "x / 30". |
 | Quality | Auto (adaptive), High 25, Balanced 12, Data saver 6 Mbps, and Ultra (adaptive, only shown when the Ultra switch is on). Auto starts at width × height × fps × 0.10 bits (or the receiver's last good rate) and moves between 6 and 25 Mbps, or up to C with Ultra on. Ultra moves between 25 and C and starts at the receiver's last good rate, or 0.8 × C when none is saved (clamped to 25..C). C = min(receiver cap, network cap). High/Balanced/Data saver are fixed, held at C if above it. A change while mirroring re-plans the running cast at once (same receiver, link and encode size; the saved last good rate is not used again): the target is clamped into the new range, or jumps to the new start when that is higher (Auto → Ultra), and probing starts again. See "Adaptive bitrate" below. | Auto | `AppSettings.BitrateFor`, `AppSettings.ModeFor` → `StreamController.StartMirrorAsync` (`AdaptiveBitrate`) → Core `Mirror/BitratePlan.cs` → `ScreenMirrorSource` (`chooseStartBitrateMbps`) | `[bitrate] TV: bitrate plan: Auto adaptive 6-25 Mbps, start 11 (estimate) …`, then `[encoder] capture … → encode … N Mbps (adaptive start)`. Fixed: `bitrate plan: High fixed 25 Mbps …`. Changed mid-cast: `bitrate plan: … (changed during the cast)`, then `re-plan: …`. |
 | Ultra | Adds the fifth quality segment "Ultra · 25+ Mbps" and lets Auto climb above 25 Mbps. Turning it off while Ultra is picked sets Quality back to Auto. A settings.json with `"MirrorQuality": "Ultra"` but Ultra off loads as Auto. Applies to a running cast at once (Auto with Ultra on can climb past 25 Mbps right away). | Off | `AppSettings.UltraEnabled`; `SettingsViewModel.UltraEnabled`, `IsQualityUltra`; `SettingsPage.xaml` (Ultra row, Ultra segment); `SettingsStore.Sanitize` | Turn it on: the segment appears, log `[settings] Ultra quality on`. Pick Ultra and mirror: `bitrate plan: Ultra adaptive 25-50 Mbps …` on a TV with AirPlay (Wi-Fi permitting). The stats line ends in "· Ultra" while the target is in the Ultra range. |

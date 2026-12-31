@@ -21,6 +21,7 @@
   <ItemGroup>
     <!-- App code with no WPF dependency, compiled in directly (the app itself is a WPF WinExe). -->
     <Compile Include="..\..\src\WinPlay.App\Services\QuitSignal.cs" Link="App\QuitSignal.cs" />
+    <Compile Include="..\..\src\WinPlay.App\Localization\Loc.cs" Link="App\Loc.cs" />
   </ItemGroup>
 
   <ItemGroup>

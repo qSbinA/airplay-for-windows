@@ -2,6 +2,7 @@
     x:Class="WinPlay.App.Pages.SettingsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="clr-namespace:WinPlay.App.Localization"
     xmlns:vm="clr-namespace:WinPlay.App.ViewModels">
 
     <!--
@@ -64,16 +65,16 @@
                             <TextBlock Style="{StaticResource BodyText}" Text="{Binding Name}" ToolTip="{Binding Id}" />
                             <TextBlock Style="{StaticResource CaptionText}" Text="{Binding Subtitle}" Margin="0,1,0,0" />
                         </StackPanel>
-                        <Button Grid.Column="2" Style="{StaticResource SmallSecondaryPill}" Content="Forget"
+                        <Button Grid.Column="2" Style="{StaticResource SmallSecondaryPill}" Content="{loc:T 'Forget'}"
                                 Click="AskForget_Click"
-                                AutomationProperties.Name="{Binding Name, StringFormat=Forget {0}}"
+                                AutomationProperties.Name="{Binding ForgetLabel}"
                                 Visibility="{Binding IsConfirming, Converter={StaticResource InverseBoolToVis}}" />
                         <StackPanel Grid.Column="2" Orientation="Horizontal"
                                     Visibility="{Binding IsConfirming, Converter={StaticResource BoolToVis}}">
-                            <Button Style="{StaticResource SmallSecondaryPill}" Content="Cancel" Click="CancelForget_Click" />
-                            <Button Margin="6,0,0,0" Style="{StaticResource SmallDangerPill}" Content="Forget"
+                            <Button Style="{StaticResource SmallSecondaryPill}" Content="{loc:T 'Cancel'}" Click="CancelForget_Click" />
+                            <Button Margin="6,0,0,0" Style="{StaticResource SmallDangerPill}" Content="{loc:T 'Forget'}"
                                     Click="ConfirmForget_Click"
-                                    AutomationProperties.Name="{Binding Name, StringFormat=Confirm forget {0}}" />
+                                    AutomationProperties.Name="{Binding ConfirmForgetLabel}" />
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -92,13 +93,13 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <ContentControl Style="{StaticResource BackHeader}" Content="Settings" Margin="0,0,0,4" />
+        <ContentControl Style="{StaticResource BackHeader}" Content="{loc:T 'Settings'}" Margin="0,0,0,4" />
 
         <ScrollViewer Grid.Row="1" Style="{StaticResource ThinScrollViewer}" Focusable="False">
             <StackPanel Margin="0,0,0,6">
 
                 <!-- ============================================================ GENERAL -->
-                <TextBlock Style="{StaticResource Caption}" Text="GENERAL" Margin="12,6,0,6" />
+                <TextBlock Style="{StaticResource Caption}" Text="{loc:T 'GENERAL'}" Margin="12,6,0,6" />
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
                         <Border Style="{StaticResource SettingsRow}">
@@ -108,12 +109,12 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Style="{StaticResource BodyText}" Text="Start with Windows" />
-                                    <TextBlock Style="{StaticResource RowHint}" Text="Waits quietly in the tray after sign-in." />
+                                    <TextBlock Style="{StaticResource BodyText}" Text="{loc:T 'Start with Windows'}" />
+                                    <TextBlock Style="{StaticResource RowHint}" Text="{loc:T 'Waits quietly in the tray after sign-in.'}" />
                                 </StackPanel>
                                 <CheckBox Grid.Column="1" Style="{StaticResource IosSwitch}"
                                           IsChecked="{Binding Main.StartWithWindows, Mode=TwoWay}"
-                                          AutomationProperties.Name="Start with Windows" />
+                                          AutomationProperties.Name="{loc:T 'Start with Windows'}" />
                             </Grid>
                         </Border>
                         <Border Style="{StaticResource RowDivider}" />
@@ -124,7 +125,7 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Style="{StaticResource BodyText}" Text="Keyboard shortcut" />
+                                    <TextBlock Style="{StaticResource BodyText}" Text="{loc:T 'Keyboard shortcut'}" />
                                     <TextBlock Text="{Binding HotkeyStatus}" Margin="0,2,0,0">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock" BasedOn="{StaticResource CaptionText}">
@@ -139,23 +140,44 @@
                                 </StackPanel>
                                 <CheckBox Grid.Column="1" Style="{StaticResource IosSwitch}"
                                           IsChecked="{Binding HotkeyEnabled, Mode=TwoWay}"
-                                          ToolTip="Ctrl+Alt+A opens and closes this panel"
-                                          AutomationProperties.Name="Keyboard shortcut Ctrl+Alt+A" />
+                                          ToolTip="{loc:T 'Ctrl+Alt+A opens and closes this panel'}"
+                                          AutomationProperties.Name="{loc:T 'Keyboard shortcut Ctrl+Alt+A'}" />
                             </Grid>
                         </Border>
                         <Border Style="{StaticResource RowDivider}" />
                         <Border Style="{StaticResource SettingsRow}">
                             <StackPanel>
-                                <TextBlock Style="{StaticResource BodyText}" Text="Appearance" Margin="0,0,0,8" />
+                                <TextBlock Style="{StaticResource BodyText}" Text="{loc:T 'Appearance'}" Margin="0,0,0,8" />
                                 <Border Style="{StaticResource SegmentedHost}">
                                     <UniformGrid Rows="1">
-                                        <RadioButton Style="{StaticResource Segmented}" GroupName="Theme" Content="System"
+                                        <RadioButton Style="{StaticResource Segmented}" GroupName="Theme" Content="{loc:T 'System'}"
                                                      IsChecked="{Binding IsThemeSystem, Mode=TwoWay}" />
-                                        <RadioButton Style="{StaticResource Segmented}" GroupName="Theme" Content="Light"
+                                        <RadioButton Style="{StaticResource Segmented}" GroupName="Theme" Content="{loc:T 'Light'}"
                                                      IsChecked="{Binding IsThemeLight, Mode=TwoWay}" />
-                                        <RadioButton Style="{StaticResource Segmented}" GroupName="Theme" Content="Dark"
+                                        <RadioButton Style="{StaticResource Segmented}" GroupName="Theme" Content="{loc:T 'Dark'}"
                                                      IsChecked="{Binding IsThemeDark, Mode=TwoWay}" />
                                     </UniformGrid>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource RowDivider}" />
+                        <Border Style="{StaticResource SettingsRow}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource BodyText}" Text="{loc:T 'Language'}" Margin="0,0,0,8" />
+                                <Border Style="{StaticResource SegmentedHost}">
+                                    <ItemsControl ItemsSource="{Binding Languages}" Focusable="False">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <UniformGrid Columns="3" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="{x:Type vm:LanguageChoiceViewModel}">
+                                                <RadioButton Style="{StaticResource Segmented}" GroupName="Language" Content="{Binding Name}"
+                                                             IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
                                 </Border>
                             </StackPanel>
                         </Border>
@@ -163,12 +185,46 @@
                 </Border>
 
                 <!-- ============================================================ SCREEN MIRRORING -->
-                <TextBlock Style="{StaticResource Caption}" Text="SCREEN MIRRORING" />
+                <TextBlock Style="{StaticResource Caption}" Text="{loc:T 'SCREEN MIRRORING'}" />
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
+                        <StackPanel Visibility="{Binding ShowDisplayChoice, Converter={StaticResource BoolToVis}}">
+                            <Border Style="{StaticResource SettingsRow}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource BodyText}" Text="{loc:T 'Display to mirror'}" Margin="0,0,0,8" />
+                                    <Border Style="{StaticResource SegmentedHost}">
+                                        <ItemsControl ItemsSource="{Binding Displays}" Focusable="False">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <UniformGrid Columns="2" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type vm:DisplayChoiceViewModel}">
+                                                    <RadioButton Style="{StaticResource SegmentedSmall}" GroupName="MirrorDisplay"
+                                                                 IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                                 ToolTip="{Binding Name}"
+                                                                 AutomationProperties.Name="{Binding AccessibleName, Mode=OneTime}">
+                                                        <StackPanel>
+                                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"
+                                                                       HorizontalAlignment="Center" />
+                                                            <TextBlock Text="{Binding Detail}" FontSize="10" FontWeight="Normal"
+                                                                       HorizontalAlignment="Center"
+                                                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                        </StackPanel>
+                                                    </RadioButton>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </Border>
+                                    <TextBlock Style="{StaticResource RowHint}" Margin="2,6,0,0" Text="{Binding DisplayDescription}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource RowDivider}" />
+                        </StackPanel>
                         <Border Style="{StaticResource SettingsRow}">
                             <StackPanel>
-                                <TextBlock Style="{StaticResource BodyText}" Text="Frame rate" Margin="0,0,0,8" />
+                                <TextBlock Style="{StaticResource BodyText}" Text="{loc:T 'Frame rate'}" Margin="0,0,0,8" />
                                 <Border Style="{StaticResource SegmentedHost}">
                                     <UniformGrid Rows="1">
                                         <RadioButton Style="{StaticResource Segmented}" GroupName="Fps" Content="30 fps"
@@ -182,41 +238,41 @@
                         <Border Style="{StaticResource RowDivider}" />
                         <Border Style="{StaticResource SettingsRow}">
                             <StackPanel>
-                                <TextBlock Style="{StaticResource BodyText}" Text="Quality" Margin="0,0,0,8" />
+                                <TextBlock Style="{StaticResource BodyText}" Text="{loc:T 'Quality'}" Margin="0,0,0,8" />
                                 <Border Style="{StaticResource SegmentedHost}">
                                     <UniformGrid Rows="1">
                                         <RadioButton Style="{StaticResource SegmentedSmall}" GroupName="Quality"
                                                      IsChecked="{Binding IsQualityAuto, Mode=TwoWay}"
-                                                     AutomationProperties.Name="Auto">
+                                                     AutomationProperties.Name="{loc:T 'Auto'}">
                                             <StackPanel>
-                                                <TextBlock Text="Auto" HorizontalAlignment="Center" />
-                                                <TextBlock Text="adaptive" FontSize="10" FontWeight="Normal" HorizontalAlignment="Center"
+                                                <TextBlock Text="{loc:T 'Auto'}" HorizontalAlignment="Center" />
+                                                <TextBlock Text="{loc:T 'adaptive'}" FontSize="10" FontWeight="Normal" HorizontalAlignment="Center"
                                                            Foreground="{DynamicResource TextSecondaryBrush}" />
                                             </StackPanel>
                                         </RadioButton>
                                         <RadioButton Style="{StaticResource SegmentedSmall}" GroupName="Quality"
                                                      IsChecked="{Binding IsQualityHigh, Mode=TwoWay}"
-                                                     AutomationProperties.Name="High">
+                                                     AutomationProperties.Name="{loc:T 'High'}">
                                             <StackPanel>
-                                                <TextBlock Text="High" HorizontalAlignment="Center" />
+                                                <TextBlock Text="{loc:T 'High'}" HorizontalAlignment="Center" />
                                                 <TextBlock Text="{Binding HighMbps, Mode=OneTime}" FontSize="10" FontWeight="Normal"
                                                            HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
                                             </StackPanel>
                                         </RadioButton>
                                         <RadioButton Style="{StaticResource SegmentedSmall}" GroupName="Quality"
                                                      IsChecked="{Binding IsQualityBalanced, Mode=TwoWay}"
-                                                     AutomationProperties.Name="Balanced">
+                                                     AutomationProperties.Name="{loc:T 'Balanced'}">
                                             <StackPanel>
-                                                <TextBlock Text="Balanced" HorizontalAlignment="Center" />
+                                                <TextBlock Text="{loc:T 'Balanced'}" HorizontalAlignment="Center" />
                                                 <TextBlock Text="{Binding BalancedMbps, Mode=OneTime}" FontSize="10" FontWeight="Normal"
                                                            HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
                                             </StackPanel>
                                         </RadioButton>
                                         <RadioButton Style="{StaticResource SegmentedSmall}" GroupName="Quality"
                                                      IsChecked="{Binding IsQualityDataSaver, Mode=TwoWay}"
-                                                     AutomationProperties.Name="Data saver">
+                                                     AutomationProperties.Name="{loc:T 'Data saver'}">
                                             <StackPanel>
-                                                <TextBlock Text="Data saver" HorizontalAlignment="Center" />
+                                                <TextBlock Text="{loc:T 'Data saver'}" HorizontalAlignment="Center" />
                                                 <TextBlock Text="{Binding DataSaverMbps, Mode=OneTime}" FontSize="10" FontWeight="Normal"
                                                            HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
                                             </StackPanel>
@@ -246,7 +302,7 @@
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock Style="{StaticResource BodyText}" Text="Ultra" />
                                     <TextBlock Style="{StaticResource RowHint}"
-                                               Text="Adds an adaptive Ultra quality for strong Wi-Fi and Apple TV 4K. Auto can climb into it too. Applies at once." />
+                                               Text="{loc:T 'Adds an adaptive Ultra quality for strong Wi-Fi and Apple TV 4K. Auto can climb into it too. Applies at once.'}" />
                                 </StackPanel>
                                 <CheckBox Grid.Column="1" Style="{StaticResource IosSwitch}"
                                           IsChecked="{Binding UltraEnabled, Mode=TwoWay}"
@@ -261,32 +317,32 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Style="{StaticResource BodyText}" Text="Include sound" />
-                                    <TextBlock Style="{StaticResource RowHint}" Text="Play this PC's sound on the TV with the picture." />
+                                    <TextBlock Style="{StaticResource BodyText}" Text="{loc:T 'Include sound'}" />
+                                    <TextBlock Style="{StaticResource RowHint}" Text="{loc:T 'Play this PC\'s sound on the TV with the picture.'}" />
                                 </StackPanel>
                                 <CheckBox Grid.Column="1" Style="{StaticResource IosSwitch}"
                                           IsChecked="{Binding MirrorIncludesAudio, Mode=TwoWay}"
-                                          AutomationProperties.Name="Include sound" />
+                                          AutomationProperties.Name="{loc:T 'Include sound'}" />
                             </Grid>
                         </Border>
                         <Border Style="{StaticResource RowDivider}" />
                         <Border Style="{StaticResource SettingsRow}">
                             <StackPanel>
-                                <TextBlock Style="{StaticResource BodyText}" Text="Match HDR colours" Margin="0,0,0,8" />
+                                <TextBlock Style="{StaticResource BodyText}" Text="{loc:T 'Match HDR colours'}" Margin="0,0,0,8" />
                                 <Border Style="{StaticResource SegmentedHost}">
                                     <UniformGrid Rows="1">
-                                        <RadioButton Style="{StaticResource Segmented}" GroupName="HdrMatch" Content="Auto"
+                                        <RadioButton Style="{StaticResource Segmented}" GroupName="HdrMatch" Content="{loc:T 'Auto'}"
                                                      IsChecked="{Binding IsHdrAuto, Mode=TwoWay}" />
-                                        <RadioButton Style="{StaticResource Segmented}" GroupName="HdrMatch" Content="On"
+                                        <RadioButton Style="{StaticResource Segmented}" GroupName="HdrMatch" Content="{loc:T 'On'}"
                                                      IsChecked="{Binding IsHdrOn, Mode=TwoWay}" />
-                                        <RadioButton Style="{StaticResource Segmented}" GroupName="HdrMatch" Content="Off"
+                                        <RadioButton Style="{StaticResource Segmented}" GroupName="HdrMatch" Content="{loc:T 'Off'}"
                                                      IsChecked="{Binding IsHdrOff, Mode=TwoWay}" />
                                     </UniformGrid>
                                 </Border>
                                 <TextBlock Style="{StaticResource RowHint}" Margin="2,6,0,0" Text="{Binding HdrMatchDescription}" />
                                 <Button HorizontalAlignment="Left" Margin="0,8,0,0" Style="{StaticResource SmallSecondaryPill}"
-                                        Content="Run HDR match" Click="RunHdrCheck_Click"
-                                        AutomationProperties.Name="Run HDR match" />
+                                        Content="{loc:T 'Run HDR match'}" Click="RunHdrCheck_Click"
+                                        AutomationProperties.Name="{loc:T 'Run HDR match'}" />
                                 <TextBlock Style="{StaticResource RowHint}" Margin="2,6,0,0" Text="{Binding HdrCheckText}"
                                            Visibility="{Binding HasHdrCheckText, Converter={StaticResource BoolToVis}}" />
                             </StackPanel>
@@ -294,11 +350,11 @@
                     </StackPanel>
                 </Border>
                 <TextBlock Style="{StaticResource RowHint}" Margin="12,6,12,0"
-                           Text="Frame rate, sound and HDR colours apply the next time you start mirroring."
+                           Text="{loc:T 'Display, frame rate, sound and HDR colours apply the next time you start mirroring.'}"
                            Visibility="{Binding Main.IsMirroring, Converter={StaticResource BoolToVis}}" />
 
                 <!-- ============================================================ AUDIO -->
-                <TextBlock Style="{StaticResource Caption}" Text="AUDIO" />
+                <TextBlock Style="{StaticResource Caption}" Text="{loc:T 'AUDIO'}" />
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
                         <Border Style="{StaticResource SettingsRow}">
@@ -308,12 +364,12 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Style="{StaticResource BodyText}" Text="Laptop volume controls AirPlay" />
-                                    <TextBlock Style="{StaticResource RowHint}" Text="Volume keys and the Windows slider set the TV and speaker volume." />
+                                    <TextBlock Style="{StaticResource BodyText}" Text="{loc:T 'Laptop volume controls AirPlay'}" />
+                                    <TextBlock Style="{StaticResource RowHint}" Text="{loc:T 'Volume keys and the Windows slider set the TV and speaker volume.'}" />
                                 </StackPanel>
                                 <CheckBox Grid.Column="1" Style="{StaticResource IosSwitch}"
                                           IsChecked="{Binding LaptopVolumeControlsAirPlay, Mode=TwoWay}"
-                                          AutomationProperties.Name="Laptop volume controls AirPlay" />
+                                          AutomationProperties.Name="{loc:T 'Laptop volume controls AirPlay'}" />
                             </Grid>
                         </Border>
                         <Border Style="{StaticResource RowDivider}" />
@@ -324,12 +380,12 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Style="{StaticResource BodyText}" Text="Mute this PC while casting" />
+                                    <TextBlock Style="{StaticResource BodyText}" Text="{loc:T 'Mute this PC while casting'}" />
                                     <TextBlock Style="{StaticResource RowHint}" Text="{Binding MuteHint}" />
                                 </StackPanel>
                                 <CheckBox Grid.Column="1" Style="{StaticResource IosSwitch}"
                                           IsChecked="{Binding MuteThisPcWhileCasting, Mode=TwoWay}"
-                                          AutomationProperties.Name="Mute this PC while casting" />
+                                          AutomationProperties.Name="{loc:T 'Mute this PC while casting'}" />
                             </Grid>
                         </Border>
                         <Border Style="{StaticResource RowDivider}" />
@@ -340,7 +396,7 @@
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Style="{StaticResource BodyText}" Text="Starting volume" />
+                                    <TextBlock Style="{StaticResource BodyText}" Text="{loc:T 'Starting volume'}" />
                                     <TextBlock Grid.Column="1" Style="{StaticResource SecondaryText}"
                                                Text="{Binding Value, ElementName=VolumeSlider, StringFormat={}{0:0}%}" />
                                 </Grid>
@@ -356,7 +412,7 @@
                                             Minimum="0" Maximum="100" SmallChange="5" LargeChange="10"
                                             TickFrequency="5" IsSnapToTickEnabled="True"
                                             Value="{Binding DefaultVolumePercent, Mode=TwoWay, Delay=300}"
-                                            VerticalAlignment="Center" AutomationProperties.Name="Starting volume" />
+                                            VerticalAlignment="Center" AutomationProperties.Name="{loc:T 'Starting volume'}" />
                                     <TextBlock Grid.Column="2" Style="{StaticResource IconText}" Text="&#xE995;" FontSize="12"
                                                Foreground="{DynamicResource TextSecondaryBrush}" />
                                 </Grid>
@@ -370,25 +426,25 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Style="{StaticResource BodyText}" Text="Show what's playing on the TV" />
-                                    <TextBlock Style="{StaticResource RowHint}" Text="Song title, artist and cover art." />
+                                    <TextBlock Style="{StaticResource BodyText}" Text="{loc:T 'Show what\'s playing on the TV'}" />
+                                    <TextBlock Style="{StaticResource RowHint}" Text="{loc:T 'Song title, artist and cover art.'}" />
                                 </StackPanel>
                                 <CheckBox Grid.Column="1" Style="{StaticResource IosSwitch}"
                                           IsChecked="{Binding SendNowPlaying, Mode=TwoWay}"
-                                          AutomationProperties.Name="Show what's playing on the TV" />
+                                          AutomationProperties.Name="{loc:T 'Show what\'s playing on the TV'}" />
                             </Grid>
                         </Border>
                     </StackPanel>
                 </Border>
 
                 <!-- ============================================================ DEVICES -->
-                <TextBlock Style="{StaticResource Caption}" Text="DEVICES" />
+                <TextBlock Style="{StaticResource Caption}" Text="{loc:T 'DEVICES'}" />
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
                         <Border Style="{StaticResource SettingsRow}"
                                 Visibility="{Binding HasNoPairedDevices, Converter={StaticResource BoolToVis}}">
                             <TextBlock Style="{StaticResource SecondaryText}" VerticalAlignment="Center"
-                                       Text="No paired devices. A TV asks for a PIN the first time." TextWrapping="Wrap" />
+                                       Text="{loc:T 'No paired devices. A TV asks for a PIN the first time.'}" TextWrapping="Wrap" />
                         </Border>
                         <ItemsControl ItemsSource="{Binding PairedDevices}" ItemTemplate="{StaticResource PairedDeviceTemplate}"
                                       Focusable="False" />
@@ -397,7 +453,7 @@
                             <Button Style="{StaticResource RowButton}" Padding="12,9" Margin="0,2"
                                     Click="AskForgetAll_Click"
                                     Visibility="{Binding IsConfirmingForgetAll, Converter={StaticResource InverseBoolToVis}}">
-                                <TextBlock Text="Forget all devices" Foreground="{DynamicResource DangerBrush}" FontSize="13" />
+                                <TextBlock Text="{loc:T 'Forget all devices'}" Foreground="{DynamicResource DangerBrush}" FontSize="13" />
                             </Button>
                             <Border Style="{StaticResource SettingsRow}"
                                     Visibility="{Binding IsConfirmingForgetAll, Converter={StaticResource BoolToVis}}">
@@ -407,10 +463,10 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Style="{StaticResource RowHint}" VerticalAlignment="Center" Margin="0,0,8,0"
-                                               Text="Every TV will ask for its PIN again." />
+                                               Text="{loc:T 'Every TV will ask for its PIN again.'}" />
                                     <StackPanel Grid.Column="1" Orientation="Horizontal">
-                                        <Button Style="{StaticResource SmallSecondaryPill}" Content="Cancel" Click="CancelForgetAll_Click" />
-                                        <Button Margin="6,0,0,0" Style="{StaticResource SmallDangerPill}" Content="Forget all"
+                                        <Button Style="{StaticResource SmallSecondaryPill}" Content="{loc:T 'Cancel'}" Click="CancelForgetAll_Click" />
+                                        <Button Margin="6,0,0,0" Style="{StaticResource SmallDangerPill}" Content="{loc:T 'Forget all'}"
                                                 Click="ConfirmForgetAll_Click" />
                                     </StackPanel>
                                 </Grid>
@@ -420,23 +476,23 @@
                 </Border>
 
                 <!-- ============================================================ ADVANCED -->
-                <TextBlock Style="{StaticResource Caption}" Text="ADVANCED" />
+                <TextBlock Style="{StaticResource Caption}" Text="{loc:T 'ADVANCED'}" />
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
                         <Border Style="{StaticResource SettingsRow}">
                             <StackPanel>
-                                <TextBlock Style="{StaticResource BodyText}" Text="Log level" Margin="0,0,0,8" />
+                                <TextBlock Style="{StaticResource BodyText}" Text="{loc:T 'Log level'}" Margin="0,0,0,8" />
                                 <Border Style="{StaticResource SegmentedHost}">
                                     <UniformGrid Rows="1">
-                                        <RadioButton Style="{StaticResource SegmentedSmall}" GroupName="LogLevel" Content="Errors"
+                                        <RadioButton Style="{StaticResource SegmentedSmall}" GroupName="LogLevel" Content="{loc:T 'Errors'}"
                                                      IsChecked="{Binding IsLogError, Mode=TwoWay}" />
-                                        <RadioButton Style="{StaticResource SegmentedSmall}" GroupName="LogLevel" Content="Warnings"
+                                        <RadioButton Style="{StaticResource SegmentedSmall}" GroupName="LogLevel" Content="{loc:T 'Warnings'}"
                                                      IsChecked="{Binding IsLogWarning, Mode=TwoWay}" />
-                                        <RadioButton Style="{StaticResource SegmentedSmall}" GroupName="LogLevel" Content="Info"
+                                        <RadioButton Style="{StaticResource SegmentedSmall}" GroupName="LogLevel" Content="{loc:T 'Info'}"
                                                      IsChecked="{Binding IsLogInfo, Mode=TwoWay}" />
-                                        <RadioButton Style="{StaticResource SegmentedSmall}" GroupName="LogLevel" Content="Debug"
+                                        <RadioButton Style="{StaticResource SegmentedSmall}" GroupName="LogLevel" Content="{loc:T 'Debug'}"
                                                      IsChecked="{Binding IsLogDebug, Mode=TwoWay}" />
-                                        <RadioButton Style="{StaticResource SegmentedSmall}" GroupName="LogLevel" Content="Trace"
+                                        <RadioButton Style="{StaticResource SegmentedSmall}" GroupName="LogLevel" Content="{loc:T 'Trace'}"
                                                      IsChecked="{Binding IsLogTrace, Mode=TwoWay}" />
                                     </UniformGrid>
                                 </Border>
@@ -451,18 +507,18 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Style="{StaticResource BodyText}" Text="Save log to file" />
-                                    <TextBlock Style="{StaticResource RowHint}" Text="Keeps a record for troubleshooting." />
+                                    <TextBlock Style="{StaticResource BodyText}" Text="{loc:T 'Save log to file'}" />
+                                    <TextBlock Style="{StaticResource RowHint}" Text="{loc:T 'Keeps a record for troubleshooting.'}" />
                                 </StackPanel>
                                 <CheckBox Grid.Column="1" Style="{StaticResource IosSwitch}"
                                           IsChecked="{Binding WriteLogFile, Mode=TwoWay}"
-                                          AutomationProperties.Name="Save log to file" />
+                                          AutomationProperties.Name="{loc:T 'Save log to file'}" />
                             </Grid>
                         </Border>
                         <Border Style="{StaticResource RowDivider}" />
                         <Border Style="{StaticResource SettingsRow}" IsEnabled="{Binding WriteLogFile}">
                             <StackPanel>
-                                <TextBlock Style="{StaticResource BodyText}" Text="Log file size" Margin="0,0,0,8" />
+                                <TextBlock Style="{StaticResource BodyText}" Text="{loc:T 'Log file size'}" Margin="0,0,0,8" />
                                 <Border Style="{StaticResource SegmentedHost}">
                                     <UniformGrid Rows="1">
                                         <RadioButton Style="{StaticResource Segmented}" GroupName="LogSize" Content="1 MB"
@@ -485,7 +541,7 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource BodyText}" Text="View logs" />
+                                <TextBlock Style="{StaticResource BodyText}" Text="{loc:T 'View logs'}" />
                                 <TextBlock Grid.Column="1" Style="{StaticResource Chevron}" />
                             </Grid>
                         </Button>
@@ -496,7 +552,7 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource BodyText}" Text="Open log folder" />
+                                <TextBlock Style="{StaticResource BodyText}" Text="{loc:T 'Open log folder'}" />
                                 <TextBlock Grid.Column="1" Style="{StaticResource IconText}" Text="&#xE8A7;" FontSize="12"
                                            Margin="8,0,0,0" Foreground="{DynamicResource TextSecondaryBrush}" />
                             </Grid>
@@ -505,7 +561,7 @@
                         <Button Style="{StaticResource RowButton}" Padding="12,9" Margin="0,0,0,2"
                                 Click="AskReset_Click"
                                 Visibility="{Binding IsConfirmingReset, Converter={StaticResource InverseBoolToVis}}">
-                            <TextBlock Text="Reset all settings" Foreground="{DynamicResource DangerBrush}" FontSize="13" />
+                            <TextBlock Text="{loc:T 'Reset all settings'}" Foreground="{DynamicResource DangerBrush}" FontSize="13" />
                         </Button>
                         <Border Style="{StaticResource SettingsRow}"
                                 Visibility="{Binding IsConfirmingReset, Converter={StaticResource BoolToVis}}">
@@ -515,10 +571,10 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Style="{StaticResource RowHint}" VerticalAlignment="Center" Margin="0,0,8,0"
-                                           Text="Back to defaults. Paired devices stay." />
+                                           Text="{loc:T 'Back to defaults. Paired devices stay.'}" />
                                 <StackPanel Grid.Column="1" Orientation="Horizontal">
-                                    <Button Style="{StaticResource SmallSecondaryPill}" Content="Cancel" Click="CancelReset_Click" />
-                                    <Button Margin="6,0,0,0" Style="{StaticResource SmallDangerPill}" Content="Reset"
+                                    <Button Style="{StaticResource SmallSecondaryPill}" Content="{loc:T 'Cancel'}" Click="CancelReset_Click" />
+                                    <Button Margin="6,0,0,0" Style="{StaticResource SmallDangerPill}" Content="{loc:T 'Reset'}"
                                             Click="ConfirmReset_Click" />
                                 </StackPanel>
                             </Grid>
@@ -527,7 +583,7 @@
                 </Border>
 
                 <!-- ============================================================ ABOUT -->
-                <TextBlock Style="{StaticResource Caption}" Text="ABOUT" />
+                <TextBlock Style="{StaticResource Caption}" Text="{loc:T 'ABOUT'}" />
                 <Border Style="{StaticResource Card}">
                     <Button Style="{StaticResource RowButton}" Padding="12,9" Margin="0,2" Click="About_Click">
                         <Grid>
@@ -536,7 +592,7 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Style="{StaticResource BodyText}" Text="About AirPlay for Windows" />
+                            <TextBlock Style="{StaticResource BodyText}" Text="{loc:T 'About AirPlay for Windows'}" />
                             <TextBlock Grid.Column="1" Style="{StaticResource SecondaryText}"
                                        Text="{Binding Version, Mode=OneTime}" VerticalAlignment="Center" />
                             <TextBlock Grid.Column="2" Style="{StaticResource Chevron}" />

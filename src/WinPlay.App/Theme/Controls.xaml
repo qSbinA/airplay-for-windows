@@ -1,6 +1,7 @@
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="clr-namespace:WinPlay.App.Localization"
     xmlns:theme="clr-namespace:WinPlay.App.Theme"
     xmlns:shell="clr-namespace:WinPlay.App.Shell">
     <!--
@@ -148,7 +149,7 @@
         <Setter Property="Content" Value="&#xE76B;" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="Command" Value="{x:Static shell:Navigator.GoBackCommand}" />
-        <Setter Property="ToolTip" Value="Back" />
+        <Setter Property="ToolTip" Value="{loc:T 'Back'}" />
     </Style>
 
     <!-- Page header: back chevron + title. <ContentControl Style="{StaticResource BackHeader}" Content="Settings" /> -->

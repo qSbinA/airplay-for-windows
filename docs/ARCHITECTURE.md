@@ -519,6 +519,7 @@ How each setting is applied:
 |---|---|---|
 | `HotkeyEnabled` | live | `App.OnSettingsChanged` → `TrayIcon.SetHotkeyEnabled` |
 | `Theme` | live | `App.OnSettingsChanged` → `ThemeManager.Apply` |
+| `MirrorDisplayId` | next mirror start | `StreamController.StartMirrorAsync` → `ScreenMirrorSource(displayId:)` → `DisplayList.Open` |
 | `MirrorFps` | next mirror start | `StreamController.StartMirrorAsync` → `new ScreenMirrorSource(fps, …)` |
 | `MirrorQuality`, `UltraEnabled` | live (re-plans running mirrors) | `MainViewModel.ApplySettings` → `StreamController.ApplySettings` → `AdaptiveBitrate.Replan` → `BitrateController.Replan`; before capture starts, `ChooseStart` reads them |
 | `MirrorIncludesAudio` | next mirror start | `StreamController.StartMirrorAsync` (`withAudio`) |

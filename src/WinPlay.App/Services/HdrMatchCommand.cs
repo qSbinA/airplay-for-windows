@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 using System.Globalization;
 using System.Text;
+using WinPlay.App.Localization;
 using WinPlay.App.Settings;
 using WinPlay.Capture;
 
@@ -36,7 +37,7 @@ public static class HdrMatchCommand
         try
         {
             SettingsStore.Load();
-            var r = DisplayColorCheck.Run();
+            var r = DisplayColorCheck.Run(displayId: SettingsStore.Current.MirrorDisplayId);
             var settings = Store(r, mode);
             int code = Classify(r);
             if (outFile is not null) WriteReport(outFile, r, settings, code);
@@ -64,21 +65,40 @@ public static class HdrMatchCommand
         : r.SdrWhiteNits is null ? HdrWhiteUnknown
         : HdrMatched;
 
-    /// <summary>One plain sentence for Settings and Setup.</summary>
+    /// <summary>One plain English sentence for settings.json and Setup; Settings shows it through <see cref="Localize"/>.</summary>
     public static string Describe(DisplayColorInfo r, HdrMatchMode mode)
     {
-        if (r.Error is not null) return "Couldn't check the display.";
+        if (r.Error is not null) return Loc.Key("Couldn't check the display.");
         if (!r.Hdr)
             return mode == HdrMatchMode.Off
-                ? "HDR is off on this display, so nothing needs matching now."
-                : "HDR is off on this display, so nothing needs matching now. If you turn HDR on, colours are matched automatically.";
-        if (mode == HdrMatchMode.Off) return "HDR is on, but matching is off, so the TV may look washed out. Choose Auto to match.";
+                ? Loc.Key("HDR is off on this display, so nothing needs matching now.")
+                : Loc.Key("HDR is off on this display, so nothing needs matching now. If you turn HDR on, colours are matched automatically.");
+        if (mode == HdrMatchMode.Off) return Loc.Key("HDR is on, but matching is off, so the TV may look washed out. Choose Auto to match.");
         string white = r.SdrWhiteNits is { } n
-            ? $"SDR content brightness {n:0} nits"
-            : $"SDR content brightness unknown, {DisplayColorCheck.FallbackSdrWhiteNits:0} nits assumed";
+            ? string.Format(BrightnessKnown, n.ToString("0"))
+            : string.Format(BrightnessAssumed, DisplayColorCheck.FallbackSdrWhiteNits.ToString("0"));
         return r.Fp16Capture == false
-            ? $"HDR is on, but the graphics driver can't capture HDR, so the TV may look washed out. Turn HDR off in Windows display settings while you mirror. ({white})"
-            : $"HDR is on. The TV gets the same colours and contrast you see ({white}).";
+            ? string.Format(HdrNotCaptured, white)
+            : string.Format(HdrOk, white);
+    }
+
+    private static readonly string BrightnessKnown = Loc.Key("SDR content brightness {0} nits");
+    private static readonly string BrightnessAssumed = Loc.Key("SDR content brightness unknown, {0} nits assumed");
+    private static readonly string HdrNotCaptured = Loc.Key("HDR is on, but the graphics driver can't capture HDR, so the TV may look washed out. Turn HDR off in Windows display settings while you mirror. ({0})");
+    private static readonly string HdrOk = Loc.Key("HDR is on. The TV gets the same colours and contrast you see ({0}).");
+
+    /// <summary>A sentence from <see cref="Describe"/> in the chosen language.</summary>
+    public static string Localize(string summary)
+    {
+        foreach (string pattern in new[] { HdrNotCaptured, HdrOk, BrightnessAssumed, BrightnessKnown })
+        {
+            int at = pattern.IndexOf("{0}", StringComparison.Ordinal);
+            string before = pattern[..at], after = pattern[(at + 3)..];
+            if (summary.Length >= before.Length + after.Length && summary.StartsWith(before, StringComparison.Ordinal)
+                && summary.EndsWith(after, StringComparison.Ordinal))
+                return Loc.F(pattern, Localize(summary[before.Length..^after.Length]));
+        }
+        return Loc.T(summary);
     }
 
     private static void WriteReport(string file, DisplayColorInfo r, AppSettings s, int code)

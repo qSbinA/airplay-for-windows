@@ -2,6 +2,7 @@
     x:Class="WinPlay.App.Pages.HomePage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="clr-namespace:WinPlay.App.Localization"
     xmlns:theme="clr-namespace:WinPlay.App.Theme"
     xmlns:pages="clr-namespace:WinPlay.App.Pages"
     xmlns:vm="clr-namespace:WinPlay.App.ViewModels">
@@ -98,22 +99,36 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <ToggleButton Style="{StaticResource PillToggle}" IsChecked="{Binding IsMirrorChecked, Mode=TwoWay}"
-                                      ToolTip="Show this PC's screen on the TV">
+                                      ToolTip="{loc:T 'Show this PC\'s screen on the TV'}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Style="{StaticResource IconText}" Text="{Binding MirrorGlyph}" FontSize="13" />
-                                <TextBlock Text="Mirror Screen" Margin="7,0,0,0" VerticalAlignment="Center" />
+                                <TextBlock Text="{loc:T 'Mirror Screen'}" Margin="7,0,0,0" VerticalAlignment="Center" />
                             </StackPanel>
                         </ToggleButton>
                         <ToggleButton Grid.Column="2" Style="{StaticResource PillToggle}"
                                       IsChecked="{Binding IsAudioChecked, Mode=TwoWay}"
                                       IsEnabled="{Binding IsAudioCapable}"
-                                      ToolTip="Play this PC's sound on the device">
+                                      ToolTip="{loc:T 'Play this PC\'s sound on the device'}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Style="{StaticResource IconText}" Text="&#xE767;" FontSize="13" />
-                                <TextBlock Text="Audio" Margin="7,0,0,0" VerticalAlignment="Center" />
+                                <TextBlock Text="{loc:T 'Audio'}" Margin="7,0,0,0" VerticalAlignment="Center" />
                             </StackPanel>
                         </ToggleButton>
                     </Grid>
+                    <!-- With more than one display: which one the TV shows. Before mirroring, a click switches to the next one. -->
+                    <Button Margin="40,7,0,-1" Padding="4,1" HorizontalAlignment="Left" Style="{StaticResource RowButton}"
+                            Click="SwitchDisplay_Click"
+                            ToolTip="{loc:T 'Click to mirror the other display'}"
+                            AutomationProperties.Name="{Binding MirrorDisplayText}"
+                            Visibility="{Binding ShowDisplaySwitch, Converter={StaticResource BoolToVis}}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource IconText}" Text="&#xE8AB;" FontSize="10" Margin="6,0,0,0"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <TextBlock Style="{StaticResource CaptionText}" Text="{Binding MirrorDisplayText}" />
+                        </DockPanel>
+                    </Button>
+                    <TextBlock Margin="44,8,0,0" Style="{StaticResource CaptionText}" Text="{Binding MirrorDisplayText}"
+                               Visibility="{Binding ShowMirrorDisplay, Converter={StaticResource BoolToVis}}" />
                 </StackPanel>
 
                 <!-- Live mirroring stats: "1920×1080 · 60 fps · 14 Mbps". -->
@@ -134,7 +149,7 @@
                                Foreground="{DynamicResource TextSecondaryBrush}" />
                     <Slider Grid.Column="1" Margin="10,0" Style="{StaticResource BlueSlider}"
                             Value="{Binding VolumePercent, Mode=TwoWay}" VerticalAlignment="Center"
-                            AutomationProperties.Name="Volume" />
+                            AutomationProperties.Name="{loc:T 'Volume'}" />
                     <TextBlock Grid.Column="2" Style="{StaticResource IconText}" Text="&#xE995;" FontSize="12"
                                Foreground="{DynamicResource TextSecondaryBrush}" />
                 </Grid>
@@ -165,10 +180,10 @@
                     <TextBlock Style="{StaticResource SecondaryText}" Text="{Binding Status}" Margin="0,1,0,0" />
                 </StackPanel>
                 <Button Grid.Column="2" Style="{StaticResource RoundIconButton}" Content="&#xE72C;"
-                        ToolTip="Search for devices again" AutomationProperties.Name="Refresh"
+                        ToolTip="{loc:T 'Search for devices again'}" AutomationProperties.Name="{loc:T 'Refresh'}"
                         Click="Refresh_Click" />
                 <Button Grid.Column="3" Margin="8,0,0,0" Style="{StaticResource RoundIconButton}" Content="&#xE711;"
-                        ToolTip="Close" AutomationProperties.Name="Close"
+                        ToolTip="{loc:T 'Close'}" AutomationProperties.Name="{loc:T 'Close'}"
                         Click="Close_Click" />
             </Grid>
 
@@ -179,7 +194,7 @@
                                 Visibility="{Binding HasNoDevices, Converter={StaticResource BoolToVis}}">
                         <theme:Spinner Width="24" Height="24" HorizontalAlignment="Center" />
                         <TextBlock Style="{StaticResource SecondaryText}" Margin="0,10,0,0"
-                                   Text="Looking for AirPlay devices…" HorizontalAlignment="Center" />
+                                   Text="{loc:T 'Looking for AirPlay devices…'}" HorizontalAlignment="Center" />
                     </StackPanel>
 
                     <ScrollViewer Style="{StaticResource ThinScrollViewer}"
@@ -197,7 +212,7 @@
                         Click="StopAll_Click">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource IconText}" Text="&#xE71A;" FontSize="12" />
-                        <TextBlock Text="Stop AirPlay" Margin="8,0,0,0" VerticalAlignment="Center" />
+                        <TextBlock Text="{loc:T 'Stop AirPlay'}" Margin="8,0,0,0" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
 
@@ -207,10 +222,10 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Style="{StaticResource BodyText}" Text="Start with Windows" VerticalAlignment="Center" />
+                        <TextBlock Style="{StaticResource BodyText}" Text="{loc:T 'Start with Windows'}" VerticalAlignment="Center" />
                         <CheckBox Grid.Column="1" Style="{StaticResource IosSwitch}"
                                   IsChecked="{Binding StartWithWindows, Mode=TwoWay}"
-                                  AutomationProperties.Name="Start with Windows" />
+                                  AutomationProperties.Name="{loc:T 'Start with Windows'}" />
                     </Grid>
                 </Border>
 
@@ -221,7 +236,7 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Style="{StaticResource BodyText}" Text="AirPlay Settings" />
+                        <TextBlock Style="{StaticResource BodyText}" Text="{loc:T 'AirPlay Settings'}" />
                         <TextBlock Grid.Column="1" Style="{StaticResource IconText}" Text="&#xE76C;" FontSize="11"
                                    Foreground="{DynamicResource TextSecondaryBrush}" />
                     </Grid>

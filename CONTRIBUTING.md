@@ -60,6 +60,10 @@ setting, a page, a log category or a statistic. After a change to `src/WinPlay.C
 - **UI.** Colours come from `Theme/Colors.Light.xaml` and `Theme/Colors.Dark.xaml` through
   `DynamicResource` (no hard-coded colours). Blue (#0A84FF) means "casting". Check every changed
   page in light and dark mode.
+- **Texts and translations.** Write texts in English, as `{loc:T 'Text'}` in XAML and `Loc.T("Text")`
+  in code, and add them to every file in `src/WinPlay.App/Languages` (a test checks this). To add a
+  language, copy `tr.json` to `<language code>.json` and translate the right-hand side. Log lines
+  stay in English.
 - No new NuGet packages or UI frameworks without a measured reason.
 - Follow [.editorconfig](.editorconfig): UTF-8, LF line endings (CRLF for `.ps1`), a final
   newline.
