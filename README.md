@@ -134,6 +134,7 @@ and choose **Settings...**. Every change is saved straight away.
 | General | Start with Windows | Starts the app quietly in the tray when you sign in. | On |
 | | Keyboard shortcut | Ctrl+Alt+A opens and closes the panel. Shows "In use by another app" if another program already uses it. | On |
 | | Appearance | System (follow Windows), Light or Dark. | System |
+| | Language | System (follow Windows), English or Türkçe. | System |
 | Screen mirroring | Frame rate | 30 or 60 fps. Applies the next time you start mirroring. | 60 fps |
 | | Quality | Auto, High, Balanced, Data saver (and Ultra when the Ultra switch is on). Applies at once, even while you mirror. | Auto |
 | | Ultra | Adds the Ultra quality (25 Mbps and up) and lets Auto climb into it. | Off |

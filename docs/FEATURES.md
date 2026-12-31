@@ -264,6 +264,7 @@ Default `settings.json`:
 | Start with Windows | Starts the app hidden in the tray at sign-in. Not in settings.json: the Run key is the truth. | Your Setup choice (on by default); a copy not installed by Setup turns it on at first run | `Services/StartupManager.cs` → `HKCU\…\Run`, value `WinPlay` = `"<exe>" --background`; `MainViewModel.StartWithWindows` | `reg query HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v WinPlay`. Log `[app] start with Windows on/off`. |
 | Keyboard shortcut | Ctrl+Alt+A opens and closes the panel. The status line shows "Ctrl+Alt+A", "Off", or "In use by another app" (orange). | On | `App.OnSettingsChanged` → `TrayIcon.SetHotkeyEnabled` (`RegisterHotKey`) | Toggle off: Ctrl+Alt+A does nothing; log `[tray] panel shortcut Ctrl+Alt+A turned off`. |
 | Appearance | System (follow Windows) / Light / Dark. Applies at once. | System | `App.OnSettingsChanged` → `ThemeManager.Apply` | Pick Dark with Windows in light mode: the panel turns dark at once; log `[ui] theme changed to dark (setting Dark)`. |
+| Language | System (follow Windows) / English / Türkçe. Applies at once. | System | `App.OnSettingsChanged` → `Loc.Apply` | Pick Türkçe: the panel and the tray menu turn Turkish at once; log lines stay English. |
 
 ### SCREEN MIRRORING (display, frame rate, sound and HDR colours apply the next time mirroring starts; quality and Ultra apply at once)
 

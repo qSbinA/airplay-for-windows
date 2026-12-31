@@ -69,7 +69,8 @@ Click **AirPlay Settings** at the bottom of the panel, or right-click the tray i
 ![Settings](images/settings-light.png)
 
 - **General:** Start with Windows; Keyboard shortcut (shows "In use by another app" if another
-  program already uses Ctrl+Alt+A); Appearance (System, Light or Dark).
+  program already uses Ctrl+Alt+A); Appearance (System, Light or Dark);
+  Language (System, English or Türkçe).
 - **Screen mirroring:** Display to mirror (shown with more than one display; the panel names the
   chosen one under **Mirror Screen**); Frame rate (30 or 60 fps); Quality (Auto, High 25 Mbps, Balanced 12 Mbps,
   Data saver 6 Mbps, and Ultra 25+ Mbps when the Ultra switch is on); Ultra; Include sound; Match

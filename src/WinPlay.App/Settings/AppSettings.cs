@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using WinPlay.App.Localization;
 using WinPlay.Core.Diagnostics;
 using WinPlay.Capture;
 using WinPlay.Core.Mirror;
@@ -28,6 +29,8 @@ public sealed class AppSettings
     /// <summary>Ctrl+Alt+A opens and closes the AirPlay panel.</summary>
     public bool HotkeyEnabled { get; set; } = true;
     public AppTheme Theme { get; set; } = AppTheme.System;
+    /// <summary>Code of the panel's language ("en", "tr", see <see cref="Loc.Available"/>); null follows Windows.</summary>
+    public string? Language { get; set; }
 
     // ---- Screen mirroring (fps, display and sound: next mirroring session; quality and Ultra: at once) ----
     /// <summary>30 or 60.</summary>
@@ -188,6 +191,7 @@ public static class SettingsStore
         // Snap to the sizes the Settings page offers (1 / 5 / 10 / 20 MB).
         s.MaxLogFileMB = s.MaxLogFileMB <= 1 ? 1 : s.MaxLogFileMB <= 5 ? 5 : s.MaxLogFileMB <= 10 ? 10 : 20;
         if (!Enum.IsDefined(s.Theme)) s.Theme = AppTheme.System;
+        if (s.Language is not null && !Loc.Available.Contains(s.Language)) s.Language = null;
         if (!Enum.IsDefined(s.MirrorQuality)) s.MirrorQuality = MirrorQuality.Auto;
         if (!Enum.IsDefined(s.HdrMatch)) s.HdrMatch = HdrMatchMode.Auto;
         if (string.IsNullOrWhiteSpace(s.MirrorDisplayId) || s.MirrorDisplayId.Length > 512) s.MirrorDisplayId = null;

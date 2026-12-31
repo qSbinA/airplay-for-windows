@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
+using WinPlay.App.Localization;
 using WinPlay.App.ViewModels;
 
 namespace WinPlay.App.Pages;
@@ -43,9 +44,9 @@ public partial class PinPromptView : UserControl
 
     private void ShowRequest()
     {
-        string name = Vm?.PinDeviceName ?? "your device";
-        TitleText.Text = $"Pair with {name}";
-        BodyText.Text = $"Enter the {PinLength}-digit PIN shown on {name}. You only need to do this once.";
+        string name = Vm?.PinDeviceName ?? Loc.T("your device");
+        TitleText.Text = Loc.F("Pair with {0}", name);
+        BodyText.Text = Loc.F("Enter the {0}-digit PIN shown on {1}. You only need to do this once.", PinLength, name);
         PinInput.Text = "";
         if (IsVisible)
             Dispatcher.BeginInvoke(() => { PinInput.Focus(); Keyboard.Focus(PinInput); }, DispatcherPriority.Input);

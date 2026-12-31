@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 using System.Diagnostics;
 using System.Windows.Threading;
+using WinPlay.App.Localization;
 using WinPlay.Core.Mirror;
 
 namespace WinPlay.App.Services;
@@ -20,7 +21,7 @@ public sealed record MirrorStatsSample(string Key, string DeviceName, DateTime S
             if (Capture.Width > 0 && Capture.Height > 0) parts.Add($"{Capture.Width}×{Capture.Height}");
             if (Fps >= 0.5) parts.Add($"{Fps:0} fps");
             if (Mbps >= 0.05) parts.Add(Mbps >= 10 ? $"{Mbps:0} Mbps" : $"{Mbps:0.#} Mbps");
-            if (parts.Count == 0) return "Starting…";
+            if (parts.Count == 0) return Loc.T("Starting…");
             if (Ultra) parts.Add("Ultra");
             return string.Join(" · ", parts);
         }

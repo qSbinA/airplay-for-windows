@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using WinPlay.App.Localization;
 using WinPlay.App.Settings;
 using WinPlay.App.Shell;
 using WinPlay.App.ViewModels;
@@ -25,7 +26,6 @@ public partial class AboutPage : UserControl, IDisposable
         _nav = nav;
         InitializeComponent();
         DataContext = vm;
-        VersionText.Text = "Version " + App.Version;
         DataFolderText.Text = SettingsStore.DataDirectory;
         LoadIcon();
 
@@ -39,6 +39,7 @@ public partial class AboutPage : UserControl, IDisposable
         if (_disposed) return;
         if (IsVisible)
         {
+            VersionText.Text = Loc.F("Version {0}", App.Version);
             UpdateMemory();
             _memoryTimer.Start();
         }

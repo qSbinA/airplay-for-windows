@@ -6,6 +6,7 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Text;
 using System.Windows.Threading;
+using WinPlay.App.Localization;
 using WinPlay.App.Services;
 using WinPlay.Core.Diagnostics;
 
@@ -116,7 +117,7 @@ public sealed class MirrorStatsCard : ObservableObject
     public string Keyframes => _s.Send.KeyframesSent.ToString("N0", CultureInfo.CurrentCulture);
     public string Congestion => _s.Send.CongestionEvents.ToString(CultureInfo.CurrentCulture);
     public string Encoder => string.IsNullOrEmpty(_s.Capture.EncoderName) ? "—" : _s.Capture.EncoderName;
-    public string Hdr => _s.Capture.Hdr ? "On (tone-mapped)" : "Off";
+    public string Hdr => _s.Capture.Hdr ? Loc.T("On (tone-mapped)") : Loc.T("Off");
     public string Recoveries => _s.Capture.CaptureRecoveries.ToString(CultureInfo.CurrentCulture);
     public string Restarts => _s.Capture.EncoderRestarts.ToString(CultureInfo.CurrentCulture);
     public string Uptime
@@ -233,7 +234,7 @@ public sealed class LogsViewModel : ObservableObject, IDisposable
         get
         {
             int n = Categories.Count(c => c.IsSelected);
-            return n == 0 ? "Filter" : $"Filter ({n})";
+            return n == 0 ? Loc.T("Filter") : Loc.F("Filter ({0})", n);
         }
     }
 
@@ -267,22 +268,22 @@ public sealed class LogsViewModel : ObservableObject, IDisposable
     private static readonly string PlayGlyph = ((char)0xE768).ToString();
     private static readonly string PauseGlyphChar = ((char)0xE769).ToString();
 
-    public string PauseTip => _paused ? "Resume live view" : "Pause live view";
+    public string PauseTip => _paused ? Loc.T("Resume live view") : Loc.T("Pause live view");
 
     /// <summary>"120 of 840" / "Paused · 12 new".</summary>
     public string CountText => _paused
-        ? $"Paused · {_pending.Count} new"
-        : Visible.Count == _all.Count ? $"{_all.Count} entries" : $"{Visible.Count} of {_all.Count}";
+        ? Loc.F("Paused · {0} new", _pending.Count)
+        : Visible.Count == _all.Count ? Loc.F("{0} entries", _all.Count) : Loc.F("{0} of {1}", Visible.Count, _all.Count);
 
     /// <summary>What is being recorded right now (the level is set in Settings).</summary>
     public string RecordingText => Log.MinimumLevel switch
     {
-        LogLevel.Trace => "Recording everything (Trace)",
-        LogLevel.Debug => "Recording Debug and above",
-        LogLevel.Info => "Recording Info and above · more detail in Settings",
-        LogLevel.Warning => "Recording warnings and errors only",
-        LogLevel.Error => "Recording errors only",
-        _ => "Logging is off",
+        LogLevel.Trace => Loc.T("Recording everything (Trace)"),
+        LogLevel.Debug => Loc.T("Recording Debug and above"),
+        LogLevel.Info => Loc.T("Recording Info and above · more detail in Settings"),
+        LogLevel.Warning => Loc.T("Recording warnings and errors only"),
+        LogLevel.Error => Loc.T("Recording errors only"),
+        _ => Loc.T("Logging is off"),
     };
 
     // ------------------------------------------------------------ lifecycle
@@ -292,6 +293,7 @@ public sealed class LogsViewModel : ObservableObject, IDisposable
     {
         if (_active) return;
         _active = true;
+        OnPropertyChanged(string.Empty); // the language may have changed since the last visit
 
         // Subscribe before the snapshot so nothing is missed; overlap is removed in the first drain.
         Log.EntryWritten += OnEntryWritten;

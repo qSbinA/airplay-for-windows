@@ -15,6 +15,8 @@ AirPlay for Windows is a fork of [WinPlay](https://github.com/dineshdhotrad/WinP
   the next time you start mirroring, also when the display is on another graphics card. If the chosen
   display is not connected, the main display is mirrored. The panel shows which display the TV will
   get under **Mirror Screen**, before you click it.
+- **Turkish.** The panel, the tray menu and Settings are now also in Turkish. The app follows the
+  Windows language; Settings > General > **Language** changes it at once. Log lines stay in English.
 
 ## [1.0.3] - 2026-12-29
 

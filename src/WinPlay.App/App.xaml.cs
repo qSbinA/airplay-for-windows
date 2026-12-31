@@ -4,6 +4,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Threading;
+using WinPlay.App.Localization;
 using WinPlay.App.Services;
 using WinPlay.App.Settings;
 using WinPlay.App.Shell;
@@ -98,6 +99,7 @@ public partial class App : Application
             + $"{Environment.OSVersion.VersionString}{(background ? ", background" : "")})");
 
         ThemeManager.Apply(settings.Theme);
+        Loc.Apply(settings.Language);
 
         _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, ShowEventName);
         _showWait = ThreadPool.RegisterWaitForSingleObject(_showSignal,
@@ -239,6 +241,12 @@ public partial class App : Application
         }
         if (old.HotkeyEnabled != s.HotkeyEnabled) _tray?.SetHotkeyEnabled(s.HotkeyEnabled);
         if (old.Theme != s.Theme) ThemeManager.Apply(s.Theme);
+        if (old.Language != s.Language)
+        {
+            Loc.Apply(s.Language);
+            _vm?.RefreshTexts();
+            UpdateTray();
+        }
         _vm?.ApplySettings(s);
         Log.Debug("app", "settings applied");
     }
@@ -255,21 +263,21 @@ public partial class App : Application
     {
         var items = new List<TrayMenuItem>
         {
-            new() { Text = "AirPlay panel", IsDefault = true, Clicked = () => Post(() => ShowPanel()) },
-            new() { Text = "Settings…", Clicked = () => Post(() => ShowPanel(PanelPage.Settings)) },
-            new() { Text = "View logs…", Clicked = () => Post(() => ShowPanel(PanelPage.Logs)) },
+            new() { Text = Loc.T("AirPlay panel"), IsDefault = true, Clicked = () => Post(() => ShowPanel()) },
+            new() { Text = Loc.T("Settings…"), Clicked = () => Post(() => ShowPanel(PanelPage.Settings)) },
+            new() { Text = Loc.T("View logs…"), Clicked = () => Post(() => ShowPanel(PanelPage.Logs)) },
             TrayMenuItem.Separator,
         };
         if (_vm?.IsStreaming == true)
-            items.Add(new() { Text = "Stop casting", Clicked = () => Post(() => _vm?.StopAll()) });
+            items.Add(new() { Text = Loc.T("Stop casting"), Clicked = () => Post(() => _vm?.StopAll()) });
         items.Add(new()
         {
-            Text = "Start with Windows",
+            Text = Loc.T("Start with Windows"),
             IsChecked = StartupManager.IsEnabled(),
             Clicked = () => Post(() => { if (_vm is not null) _vm.StartWithWindows = !_vm.StartWithWindows; }),
         });
         items.Add(TrayMenuItem.Separator);
-        items.Add(new() { Text = "Quit", Clicked = () => Post(Quit) });
+        items.Add(new() { Text = Loc.T("Quit"), Clicked = () => Post(Quit) });
         return items;
     }
 
@@ -288,7 +296,7 @@ public partial class App : Application
         _tray.SetTooltip(TooltipText());
     }
 
-    private string TooltipText() => _vm?.IsStreaming == true ? "AirPlay - casting" : "AirPlay";
+    private string TooltipText() => _vm?.IsStreaming == true ? Loc.T("AirPlay - casting") : "AirPlay";
 
     private string TrayIconPath()
     {

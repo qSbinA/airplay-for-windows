@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+using WinPlay.App.Localization;
 using WinPlay.Core.Discovery;
 
 namespace WinPlay.App.ViewModels;
@@ -46,7 +47,8 @@ public sealed class PickerRowViewModel : ObservableObject
     /// <summary>Friendly device-kind label (e.g. "HomePod mini", "Stereo Pair", "Apple TV").</summary>
     public string TypeLabel => Entry.Subtitle;
 
-    public string Subtitle => _statusOverride ?? Entry.Subtitle;
+    public string Subtitle => _statusOverride is not null ? Loc.T(_statusOverride)
+        : Entry.Kind == PickerEntryKind.Group ? Loc.F("{0} devices", Entry.Members.Count) : Loc.T(Entry.Subtitle);
 
     /// <summary>Segoe Fluent Icons glyph, chosen by device kind.</summary>
     public string Glyph => CanMirror
@@ -57,7 +59,7 @@ public sealed class PickerRowViewModel : ObservableObject
     public string MirrorGlyph => "\uEBC6";
 
     public string MembersTooltip => string.Join("\n",
-        Entry.Members.Select(m => $"{m.Name} — {DevicePicker.FriendlyModel(m.Model)}"));
+        Entry.Members.Select(m => $"{m.Name} — {Loc.T(DevicePicker.FriendlyModel(m.Model))}"));
 
     /// <summary>Streaming anything to this device (drives the blue badge).</summary>
     public bool IsActive => _isAudioChecked || _isMirrorChecked;
@@ -132,8 +134,8 @@ public sealed class PickerRowViewModel : ObservableObject
     /// A display chosen while mirroring applies to the next start, so the running line stays as it is.
     /// </summary>
     public string? MirrorDisplayText => _isMirrorChecked
-        ? _mirroredDisplay is null ? null : $"Mirroring: {_mirroredDisplay}"
-        : _nextDisplay is null ? null : $"Will mirror: {_nextDisplay}";
+        ? _mirroredDisplay is null ? null : Loc.F("Mirroring: {0}", _mirroredDisplay)
+        : _nextDisplay is null ? null : Loc.F("Will mirror: {0}", _nextDisplay);
 
     public bool ShowMirrorDisplay => MirrorDisplayText is not null;
 
@@ -227,13 +229,17 @@ public sealed class PickerRowViewModel : ObservableObject
         OnPropertyChanged(nameof(VolumePercent));
     }
 
+    /// <summary>Shows a status (an English text, translated when it is shown); null shows the device kind again.</summary>
     public void SetStatus(string? status)
     {
         _statusOverride = status;
         OnPropertyChanged(nameof(Subtitle));
     }
 
-    public void SetStreamingStatus() => SetStatus(_isMirrorChecked ? "Mirroring your screen" : "Streaming system audio");
+    /// <summary>Shows every text again after the language changed.</summary>
+    public void RefreshTexts() => OnPropertyChanged(string.Empty);
+
+    public void SetStreamingStatus() => SetStatus(_isMirrorChecked ? Loc.Key("Mirroring your screen") : Loc.Key("Streaming system audio"));
 
     /// <summary>Translates a raw protocol stage into a friendly status while connecting.</summary>
     public void OnStage(string stage)
@@ -243,16 +249,16 @@ public sealed class PickerRowViewModel : ObservableObject
             // Once connected only the audio reconnect loop is worth showing.
             if (!_isAudioChecked) return;
             if (stage == "reconnected") SetStreamingStatus();
-            else if (stage.Contains("reconnect", StringComparison.OrdinalIgnoreCase)) SetStatus("Reconnecting…");
+            else if (stage.Contains("reconnect", StringComparison.OrdinalIgnoreCase)) SetStatus(Loc.Key("Reconnecting…"));
             return;
         }
         string friendly = stage switch
         {
-            _ when stage.Contains("PIN", StringComparison.OrdinalIgnoreCase) => "Enter the PIN shown on your device",
-            _ when stage.Contains("pair", StringComparison.OrdinalIgnoreCase) => "Pairing…",
-            _ when stage.Contains("session live", StringComparison.Ordinal) => "Almost ready…",
-            _ when stage.Contains("reconnect", StringComparison.OrdinalIgnoreCase) => "Reconnecting…",
-            _ => "Connecting…",
+            _ when stage.Contains("PIN", StringComparison.OrdinalIgnoreCase) => Loc.Key("Enter the PIN shown on your device"),
+            _ when stage.Contains("pair", StringComparison.OrdinalIgnoreCase) => Loc.Key("Pairing…"),
+            _ when stage.Contains("session live", StringComparison.Ordinal) => Loc.Key("Almost ready…"),
+            _ when stage.Contains("reconnect", StringComparison.OrdinalIgnoreCase) => Loc.Key("Reconnecting…"),
+            _ => Loc.Key("Connecting…"),
         };
         SetStatus(friendly);
     }

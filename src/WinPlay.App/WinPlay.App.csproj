@@ -53,6 +53,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- One file per language (see Localization\Loc.cs). WithCulture=false: built into the exe, no satellite folders. -->
+    <EmbeddedResource Include="Languages\*.json" LogicalName="Languages.%(Filename).json" WithCulture="false" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\WinPlay.Core\WinPlay.Core.csproj" />
     <ProjectReference Include="..\WinPlay.Capture\WinPlay.Capture.csproj" />
   </ItemGroup>
