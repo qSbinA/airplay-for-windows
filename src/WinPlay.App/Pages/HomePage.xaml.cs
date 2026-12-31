@@ -42,6 +42,8 @@ public partial class HomePage : UserControl
 
     private void Refresh_Click(object sender, RoutedEventArgs e) => _vm.RefreshDevices();
 
+    private void SwitchDisplay_Click(object sender, RoutedEventArgs e) => _vm.SwitchDisplay();
+
     private void Settings_Click(object sender, RoutedEventArgs e) => _nav.Navigate(PanelPage.Settings);
 
     private void Close_Click(object sender, RoutedEventArgs e) => (Window.GetWindow(this) as PanelWindow)?.HidePanel();

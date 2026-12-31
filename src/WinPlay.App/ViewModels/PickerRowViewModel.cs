@@ -135,7 +135,9 @@ public sealed class PickerRowViewModel : ObservableObject
         ? _mirroredDisplay is null ? null : $"Mirroring: {_mirroredDisplay}"
         : _nextDisplay is null ? null : $"Will mirror: {_nextDisplay}";
 
-    public bool ShowMirrorDisplay => MirrorDisplayText is not null;
+    /// <summary>While mirroring the display is only named; before, the line is a button that switches it.</summary>
+    public bool ShowMirrorDisplay => _isMirrorChecked && MirrorDisplayText is not null;
+    public bool ShowDisplaySwitch => !_isMirrorChecked && MirrorDisplayText is not null;
 
     /// <summary>The display the next mirror shows; null hides the line (only one display).</summary>
     public void SetNextDisplay(string? display)
@@ -149,6 +151,7 @@ public sealed class PickerRowViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(MirrorDisplayText));
         OnPropertyChanged(nameof(ShowMirrorDisplay));
+        OnPropertyChanged(nameof(ShowDisplaySwitch));
     }
 
     private bool _mirrorHasSound;

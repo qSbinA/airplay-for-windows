@@ -14,7 +14,7 @@ AirPlay for Windows is a fork of [WinPlay](https://github.com/dineshdhotrad/WinP
   mirroring > **Display to mirror** lists them. The main display stays the default. The choice applies
   the next time you start mirroring, also when the display is on another graphics card. If the chosen
   display is not connected, the main display is mirrored. The panel shows which display the TV will
-  get under **Mirror Screen**, before you click it.
+  get under **Mirror Screen**, before you click it; click that line to switch to the other display.
 
 ## [1.0.3] - 2026-12-29
 

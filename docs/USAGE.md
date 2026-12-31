@@ -71,7 +71,7 @@ Click **AirPlay Settings** at the bottom of the panel, or right-click the tray i
 - **General:** Start with Windows; Keyboard shortcut (shows "In use by another app" if another
   program already uses Ctrl+Alt+A); Appearance (System, Light or Dark).
 - **Screen mirroring:** Display to mirror (shown with more than one display; the panel names the
-  chosen one under **Mirror Screen**); Frame rate (30 or 60 fps); Quality (Auto, High 25 Mbps, Balanced 12 Mbps,
+  chosen one under **Mirror Screen**, and a click on that line switches to the other display); Frame rate (30 or 60 fps); Quality (Auto, High 25 Mbps, Balanced 12 Mbps,
   Data saver 6 Mbps, and Ultra 25+ Mbps when the Ultra switch is on); Ultra; Include sound; Match
   HDR colours (Auto, On or Off) with a **Run HDR match** button. Quality and Ultra apply at once,
   even while you mirror. Display, frame rate, sound and HDR colours apply the next time you start mirroring.
