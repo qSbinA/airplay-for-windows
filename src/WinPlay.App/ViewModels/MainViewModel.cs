@@ -194,9 +194,24 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
     private string? NextDisplayText()
     {
         if (_displays.Count < 2) return null;
-        string? id = SettingsStore.Current.MirrorDisplayId;
-        var d = _displays.FirstOrDefault(x => DisplayList.SameId(x.Id, id)) ?? _displays[0]; // [0] is the main display
+        var d = _displays[NextDisplayIndex()];
         return $"{Loc.DisplayName(d.Name)} · {d.Width} × {d.Height}";
+    }
+
+    /// <summary>Position of the chosen display; the main one (0) when it is chosen or the chosen one is missing.</summary>
+    private int NextDisplayIndex()
+    {
+        string? id = SettingsStore.Current.MirrorDisplayId;
+        return Math.Max(0, _displays.ToList().FindIndex(d => DisplayList.SameId(d.Id, id)));
+    }
+
+    /// <summary>Quick choice on the panel: the next mirror shows the following display (same setting as on the Settings page).</summary>
+    public void SwitchDisplay()
+    {
+        if (_displays.Count < 2) return;
+        var d = _displays[(NextDisplayIndex() + 1) % _displays.Count];
+        Log.Info("settings", $"display to mirror: {(d.IsPrimary ? "main display" : d.Name)}");
+        SettingsStore.Update(s => s.ChooseDisplay(d.IsPrimary ? null : d.Id));
     }
 
     // ------------------------------------------------------------ live stats

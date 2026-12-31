@@ -96,6 +96,14 @@ public sealed class AppSettings
 
     public const int MaxLastGoodEntries = 32;
 
+    /// <summary>Picks the display to mirror (null = main) and drops the HDR check, which was for the other display.</summary>
+    public void ChooseDisplay(string? id)
+    {
+        MirrorDisplayId = id;
+        HdrCheckedAt = null;
+        HdrCheckSummary = null;
+    }
+
     public AppSettings Clone()
     {
         var copy = (AppSettings)MemberwiseClone();

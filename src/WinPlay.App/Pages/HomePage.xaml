@@ -115,9 +115,19 @@
                             </StackPanel>
                         </ToggleButton>
                     </Grid>
-                    <!-- With more than one display: which one the TV shows, before and while mirroring. -->
+                    <!-- With more than one display: which one the TV shows. Before mirroring, a click switches to the next one. -->
+                    <Button Margin="40,7,0,-1" Padding="4,1" HorizontalAlignment="Left" Style="{StaticResource RowButton}"
+                            Click="SwitchDisplay_Click"
+                            ToolTip="{loc:T 'Click to mirror the other display'}"
+                            AutomationProperties.Name="{Binding MirrorDisplayText}"
+                            Visibility="{Binding ShowDisplaySwitch, Converter={StaticResource BoolToVis}}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource IconText}" Text="&#xE8AB;" FontSize="10" Margin="6,0,0,0"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <TextBlock Style="{StaticResource CaptionText}" Text="{Binding MirrorDisplayText}" />
+                        </DockPanel>
+                    </Button>
                     <TextBlock Margin="44,8,0,0" Style="{StaticResource CaptionText}" Text="{Binding MirrorDisplayText}"
-                               ToolTip="{loc:T 'Change it in AirPlay Settings, Display to mirror'}"
                                Visibility="{Binding ShowMirrorDisplay, Converter={StaticResource BoolToVis}}" />
                 </StackPanel>
 

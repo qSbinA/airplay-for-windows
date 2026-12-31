@@ -248,7 +248,7 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
     {
         if (DisplayList.SameId(_s.MirrorDisplayId, id)) return;
         _hdrCheckText = null; // the last HDR check was for the other display
-        Change(s => { s.MirrorDisplayId = id; s.HdrCheckedAt = null; s.HdrCheckSummary = null; }, true,
+        Change(s => s.ChooseDisplay(id), true,
             $"display to mirror: {(id is null ? "main display" : Displays.FirstOrDefault(d => DisplayList.SameId(d.Id, id))?.LogName ?? "other")}");
     }
 

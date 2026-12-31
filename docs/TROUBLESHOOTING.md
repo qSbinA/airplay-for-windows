@@ -276,4 +276,4 @@ setting, Auto by default), so the TV matches what you see on your screen. HEVC a
 **Why is the picture 1080p on my 4K TV?** The app never sends a picture bigger than the size the TV
 reports, and many TVs report 1920×1080 for AirPlay.
 
-**Can it mirror a second monitor?** Yes. Choose it in Settings > Screen mirroring > **Display to mirror** (shown when more than one display is connected), then start mirroring again.
+**Can it mirror a second monitor?** Yes. Click the display name under **Mirror Screen**, or choose it in Settings > Screen mirroring > **Display to mirror** (shown when more than one display is connected), then start mirroring again.
