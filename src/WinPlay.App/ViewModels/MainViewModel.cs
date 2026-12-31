@@ -6,6 +6,7 @@ using System.Windows.Threading;
 using WinPlay.App.Services;
 using WinPlay.App.Settings;
 using WinPlay.App.Shell;
+using WinPlay.Capture;
 using WinPlay.Core.Diagnostics;
 using WinPlay.Core.Discovery;
 using WinPlay.Core.Hap;
@@ -167,7 +168,34 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         {
             if (!SetProperty(ref _panelVisible, value)) return;
             UpdateSampler();
+            if (value) RefreshDisplays();
         }
+    }
+
+    // ------------------------------------------------------------ display to mirror
+
+    private IReadOnlyList<DisplayInfo> _displays = [];
+
+    /// <summary>Reads the connected displays off the UI thread (each time the panel opens) and updates the rows.</summary>
+    private async void RefreshDisplays()
+    {
+        _displays = await Task.Run(DisplayList.GetAll);
+        UpdateNextDisplay();
+    }
+
+    private void UpdateNextDisplay()
+    {
+        string? text = NextDisplayText();
+        foreach (var row in Rows) row.SetNextDisplay(text);
+    }
+
+    /// <summary>The display the next mirror shows, or null when there is only one to show.</summary>
+    private string? NextDisplayText()
+    {
+        if (_displays.Count < 2) return null;
+        string? id = SettingsStore.Current.MirrorDisplayId;
+        var d = _displays.FirstOrDefault(x => DisplayList.SameId(x.Id, id)) ?? _displays[0]; // [0] is the main display
+        return $"{d.Name} · {d.Width} × {d.Height}";
     }
 
     // ------------------------------------------------------------ live stats
@@ -270,6 +298,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
     public void ApplySettings(AppSettings settings)
     {
         _streams.ApplySettings(settings);
+        UpdateNextDisplay();
         foreach (var row in Rows)
             if (!row.IsPlayingSound) row.SetVolumeSilently(settings.DefaultVolumePercent);
         UpdateNowPlaying();
@@ -456,6 +485,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         }
         if (devices.Count != before) Log.Debug("discovery", $"{devices.Count} device(s), {entries.Count} destination(s)");
         _deviceCount = devices.Count;
+        UpdateNextDisplay(); // new rows
         RefreshStatus(); // also removes the rows of lost devices
         OnPropertyChanged(nameof(HasNoDevices));
         OnPropertyChanged(nameof(HasDevices));

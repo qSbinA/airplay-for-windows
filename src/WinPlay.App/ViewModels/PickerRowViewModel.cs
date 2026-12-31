@@ -115,11 +115,40 @@ public sealed class PickerRowViewModel : ObservableObject
     private void RaiseMirrorState()
     {
         if (!_isMirrorChecked) _mirrorHasSound = false;
+        _mirroredDisplay = _isMirrorChecked ? _nextDisplay : null;
+        RaiseMirrorDisplay();
         OnPropertyChanged(nameof(IsMirrorChecked));
         OnPropertyChanged(nameof(IsActive));
         OnPropertyChanged(nameof(ShowMirrorStats));
         OnPropertyChanged(nameof(ShowVolume));
         if (!_isMirrorChecked) MirrorStatsText = null;
+    }
+
+    private string? _nextDisplay;
+    private string? _mirroredDisplay;
+
+    /// <summary>
+    /// "Will mirror: PHL 245E1 · 2560 × 1440" before mirroring starts, "Mirroring: ..." while it runs.
+    /// A display chosen while mirroring applies to the next start, so the running line stays as it is.
+    /// </summary>
+    public string? MirrorDisplayText => _isMirrorChecked
+        ? _mirroredDisplay is null ? null : $"Mirroring: {_mirroredDisplay}"
+        : _nextDisplay is null ? null : $"Will mirror: {_nextDisplay}";
+
+    public bool ShowMirrorDisplay => MirrorDisplayText is not null;
+
+    /// <summary>The display the next mirror shows; null hides the line (only one display).</summary>
+    public void SetNextDisplay(string? display)
+    {
+        if (_nextDisplay == display) return;
+        _nextDisplay = display;
+        RaiseMirrorDisplay();
+    }
+
+    private void RaiseMirrorDisplay()
+    {
+        OnPropertyChanged(nameof(MirrorDisplayText));
+        OnPropertyChanged(nameof(ShowMirrorDisplay));
     }
 
     private bool _mirrorHasSound;

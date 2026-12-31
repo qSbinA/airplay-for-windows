@@ -114,6 +114,10 @@
                             </StackPanel>
                         </ToggleButton>
                     </Grid>
+                    <!-- With more than one display: which one the TV shows, before and while mirroring. -->
+                    <TextBlock Margin="44,8,0,0" Style="{StaticResource CaptionText}" Text="{Binding MirrorDisplayText}"
+                               ToolTip="Change it in AirPlay Settings, Display to mirror"
+                               Visibility="{Binding ShowMirrorDisplay, Converter={StaticResource BoolToVis}}" />
                 </StackPanel>
 
                 <!-- Live mirroring stats: "1920×1080 · 60 fps · 14 Mbps". -->

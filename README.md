@@ -47,7 +47,7 @@ It is light while it waits: Windows shows about 23 to 29 MB of memory in use and
 
 | Feature | What it does |
 |---|---|
-| **Screen mirroring** | Shows your main screen on an Apple TV, a TV with AirPlay 2 built in, or a Mac. The sound goes with the picture and stays in sync. Click **Mirror Screen** again, or **Stop AirPlay**, to stop. |
+| **Screen mirroring** | Shows your main screen, or another display you choose in Settings, on an Apple TV, a TV with AirPlay 2 built in, or a Mac. The sound goes with the picture and stays in sync. Click **Mirror Screen** again, or **Stop AirPlay**, to stop. |
 | **Match HDR colours** | If Windows HDR is on, the picture is converted to normal (SDR) colours on your graphics card before it is sent (tone-mapped), so that the TV can show the colours and contrast you see instead of a washed-out picture. Settings > Screen mirroring > **Match HDR colours** controls this: **Auto** (recommended), **On** or **Off**. **Run HDR match** checks your display again and tells you what it found. Setup asks about it too. |
 | **Audio to speakers** | Plays your PC's sound on HomePods, HomePod minis, stereo pairs, Apple TVs and other AirPlay 2 speakers. Click the speaker's row to start or stop. |
 | **Speaker groups** | Stereo pairs and multi-room groups show as one row and play in sync. You can also play on several rows at the same time. |
@@ -218,7 +218,8 @@ In the log, the app calls itself "AirPlay Windows".
   is sent at up to 1080p even on a 4K TV.
 - **No protected video.** Netflix and other DRM-protected video shows up black. That is how Windows
   screen capture works.
-- **Main screen only.** It mirrors your main display. A second monitor cannot be picked yet.
+- **One display at a time.** It mirrors your main display or the one you choose in Settings. It cannot
+  extend the desktop to the TV.
 - **No automatic reconnect for mirroring.** If the TV ends the session (input change, standby),
   start mirroring again. Audio does reconnect by itself.
 - **Windows only.** There is no macOS or Linux version.

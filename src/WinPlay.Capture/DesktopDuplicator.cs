@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 using SharpGen.Runtime;
-using Vortice.Direct3D;
 using Vortice.Direct3D11;
 using Vortice.DXGI;
 
 namespace WinPlay.Capture;
 
 /// <summary>
-/// Captures the primary desktop via the DXGI Desktop Duplication API. GPU-composited,
+/// Captures one display (the main one by default) via the DXGI Desktop Duplication API. GPU-composited,
 /// low-overhead, and vendor-independent (Intel/AMD/NVIDIA/Qualcomm/MediaTek on Windows).
 /// Each captured frame is copied on the GPU into a caller-owned texture and the DXGI
 /// frame is released immediately, minimizing duplication back-pressure. One instance per
@@ -38,19 +37,13 @@ internal sealed class DesktopDuplicator : IDisposable
     /// HDR (the original behaviour); On also asks for the FP16 desktop when the colour space does
     /// not say HDR (a display or driver that misreports it); Off asks only for the legacy 8-bit
     /// duplication. If Windows returns FP16 even then, it is still mapped (no other correct picture).</param>
-    public DesktopDuplicator(HdrMatchMode hdrMatch = HdrMatchMode.Auto)
+    /// <param name="displayId">The display to capture (<see cref="DisplayInfo.Id"/>); null = the main display.</param>
+    public DesktopDuplicator(HdrMatchMode hdrMatch = HdrMatchMode.Auto, string? displayId = null)
     {
-        FeatureLevel[] levels = [FeatureLevel.Level_11_1, FeatureLevel.Level_11_0, FeatureLevel.Level_10_1, FeatureLevel.Level_10_0];
         // BgraSupport enables the video processor; VideoSupport enables the color-convert path.
-        D3D11.D3D11CreateDevice(null, DriverType.Hardware,
-            DeviceCreationFlags.BgraSupport | DeviceCreationFlags.VideoSupport, levels,
-            out ID3D11Device? device).CheckError();
-        Device = device!;
+        (Device, IDXGIOutput output) = DisplayList.Open(displayId, DeviceCreationFlags.BgraSupport | DeviceCreationFlags.VideoSupport);
         Context = Device.ImmediateContext;
 
-        using var dxgiDevice = Device.QueryInterface<IDXGIDevice>();
-        using var adapter = dxgiDevice.GetAdapter();
-        adapter.EnumOutputs(0, out IDXGIOutput output).CheckError();
         using (output)
         {
             var desc = output.Description;

@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-using Vortice.Direct3D;
 using Vortice.Direct3D11;
 using Vortice.DXGI;
 
@@ -39,31 +38,25 @@ public static class DisplayColorCheck
     public const float FallbackSdrWhiteNits = 240f;
 
     /// <param name="probeCapture">Also open the FP16 capture once (skip it while a mirror is running).</param>
-    public static DisplayColorInfo Run(bool probeCapture = true)
+    /// <param name="displayId">The display to check; null, or one that is not connected, = the main display.</param>
+    public static DisplayColorInfo Run(bool probeCapture = true, string? displayId = null)
     {
         try
         {
-            FeatureLevel[] levels = [FeatureLevel.Level_11_1, FeatureLevel.Level_11_0, FeatureLevel.Level_10_1, FeatureLevel.Level_10_0];
-            D3D11.D3D11CreateDevice(null, DriverType.Hardware, DeviceCreationFlags.BgraSupport, levels,
-                out ID3D11Device? device).CheckError();
+            var (device, output) = DisplayList.Open(DisplayList.ConnectedOrMain(displayId), DeviceCreationFlags.BgraSupport);
             using (device)
+            using (output)
             {
-                using var dxgiDevice = device!.QueryInterface<IDXGIDevice>();
-                using var adapter = dxgiDevice.GetAdapter();
-                adapter.EnumOutputs(0, out IDXGIOutput output).CheckError();
-                using (output)
+                var (hdr, colorSpace) = ReadColorSpace(output);
+                float? white = hdr ? SdrWhiteLevel.GetNits(output.Description.DeviceName) : null;
+                bool? fp16 = null;
+                if (hdr && probeCapture)
                 {
-                    var (hdr, colorSpace) = ReadColorSpace(output);
-                    float? white = hdr ? SdrWhiteLevel.GetNits(output.Description.DeviceName) : null;
-                    bool? fp16 = null;
-                    if (hdr && probeCapture)
-                    {
-                        using var output5 = output.QueryInterfaceOrNull<IDXGIOutput5>();
-                        using var dup = output5 is null ? null : DesktopDuplicator.DuplicateOutput1(output5, device);
-                        fp16 = dup is not null && dup.Description.ModeDescription.Format == Format.R16G16B16A16_Float;
-                    }
-                    return new DisplayColorInfo(hdr, colorSpace, white, fp16, null);
+                    using var output5 = output.QueryInterfaceOrNull<IDXGIOutput5>();
+                    using var dup = output5 is null ? null : DesktopDuplicator.DuplicateOutput1(output5, device);
+                    fp16 = dup is not null && dup.Description.ModeDescription.Format == Format.R16G16B16A16_Float;
                 }
+                return new DisplayColorInfo(hdr, colorSpace, white, fp16, null);
             }
         }
         catch (Exception ex)

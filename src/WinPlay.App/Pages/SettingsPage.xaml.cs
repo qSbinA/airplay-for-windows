@@ -24,12 +24,13 @@ public partial class SettingsPage : UserControl, IDisposable
         IsVisibleChanged += OnIsVisibleChanged;
     }
 
-    // The Run key and the pairing store can change outside the app; re-read them on every visit.
+    // The Run key, the pairing store and the displays can change outside the app; re-read them on every visit.
     private void OnIsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
         if (e.NewValue is not true) return;
         _vm.Main.RefreshStartWithWindows();
         _vm.RefreshPairedDevices(reload: true);
+        _vm.RefreshDisplays();
     }
 
     private static PairedDeviceViewModel? DeviceOf(object sender) =>
